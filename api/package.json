@@ -1,0 +1,17 @@
+{
+  "name": "wallet-inspector-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Read-only multi-chain wallet inspector API for Cloudflare Workers. No keys, no signing.",
+  "scripts": {
+    "test": "node --test test.mjs test-push.mjs",
+    "smoke": "node smoke.mjs",
+    "dev": "npx wrangler dev",
+    "deploy": "npx wrangler deploy",
+    "vapid": "node vapid-keys.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
