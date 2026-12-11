@@ -1,0 +1,42 @@
+name: Build Linux arm64 installers (not a release gate)
+
+on:
+  push:
+    tags:
+      - 'kashif-v*'
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Linux arm64 (AppImage + deb)
+    runs-on: ubuntu-24.04-arm
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install the Electron toolchain
+        working-directory: packaging/electron
+        run: npm ci --no-audit --no-fund
+
+      - name: Copy the PWA into the desktop shell
+        working-directory: packaging/electron
+        env:
+          KASHIF_API_BASE: ${{ vars.KASHIF_API_BASE }}
+        run: npm run sync-web
+
+      - name: Build arm64 installers
+        working-directory: packaging/electron
+        run: npx electron-builder --linux AppImage deb --arm64 --publish never
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-arm64
+          path: |
+            packaging/electron/dist/*.AppImage
+            packaging/electron/dist/*.deb
+          if-no-files-found: warn
+          retention-days: 7
