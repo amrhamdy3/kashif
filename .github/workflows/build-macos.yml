@@ -1,0 +1,45 @@
+name: Build macOS installers (not a release gate)
+
+on:
+  push:
+    tags:
+      - 'kashif-v*'
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: macos-latest
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macOS Apple silicon (dmg)
+            args: --mac dmg --arm64
+          - name: macOS Intel (dmg)
+            args: --mac dmg --x64
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install the Electron toolchain
+        working-directory: packaging/electron
+        run: npm ci --no-audit --no-fund
+      - name: Copy the PWA into the desktop shell
+        working-directory: packaging/electron
+        env:
+          KASHIF_API_BASE: ${{ vars.KASHIF_API_BASE }}
+        run: npm run sync-web
+      - name: Build dmg
+        working-directory: packaging/electron
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npx electron-builder ${{ matrix.args }} --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: packaging/electron/dist/*.dmg
+          if-no-files-found: warn
+          retention-days: 7
