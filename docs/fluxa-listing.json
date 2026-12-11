@@ -1,0 +1,73 @@
+{
+  "serverName": "Kashif — read-only wallet inspector",
+  "serverDescription": "Read-only multi-chain wallet lookup. One public address in, balances, stablecoin holdings and recent transactions out, across Ethereum, Base, Arbitrum, OP Mainnet, Polygon, BNB Chain, Bitcoin, Solana and Tron. No private keys, no seed phrases, no signing, no wallet connection: public on-chain data only. Returns JSON with per-chain native balance, token balances (USDC/USDT/DAI/WETH), and up to 25 recent transactions with direction and fees. USD estimates included when pricing is available.",
+  "upstreamBaseUrl": "https://kashif.REPLACE-WITH-WORKERS-SUBDOMAIN.workers.dev",
+  "tags": ["crypto", "wallet", "blockchain", "onchain-data", "read-only"],
+  "isPrivate": false,
+  "requireAgentAuth": false,
+  "status": "draft",
+  "endpoints": [
+    {
+      "path_pattern": "/v1/wallet",
+      "upstream_path_pattern": "/v1/wallet",
+      "method": "GET",
+      "description": "Full wallet snapshot for one public address: native balance per chain, token balances, up to 25 recent transactions per chain, USD estimate. Example: /v1/wallet?address=0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045&chains=ethereum,base&limit=10",
+      "price": 0.005,
+      "enabled": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string",
+            "description": "Public wallet address. EVM 0x + 40 hex, Bitcoin bc1/1/3, Solana base58, or Tron T + 33 base58."
+          },
+          "chains": {
+            "type": "string",
+            "description": "Comma-separated chain ids: ethereum, base, arbitrum, optimism, polygon, bnb, bitcoin, solana, tron. Defaults to every chain matching the address type."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Transactions per chain, 1-25. Default 10."
+          },
+          "usd": {
+            "type": "string",
+            "description": "Set to 0 to skip USD pricing and return balances only."
+          }
+        },
+        "required": ["address"]
+      },
+      "static_params": {
+        "headers": [{ "name": "X-Api-Key", "value": "REPLACE-WITH-API-KEY" }]
+      }
+    },
+    {
+      "path_pattern": "/v1/tx",
+      "upstream_path_pattern": "/v1/tx",
+      "method": "GET",
+      "description": "Recent transactions for one address on one chain only. Cheaper than the full snapshot. Example: /v1/tx?chain=bitcoin&address=1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa&limit=10",
+      "price": 0.002,
+      "enabled": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "chain": { "type": "string", "description": "One chain id, e.g. ethereum, bitcoin, solana, tron." },
+          "address": { "type": "string", "description": "Public wallet address valid on that chain." },
+          "limit": { "type": "integer", "description": "Transactions to return, 1-25. Default 10." }
+        },
+        "required": ["chain", "address"]
+      },
+      "static_params": {
+        "headers": [{ "name": "X-Api-Key", "value": "REPLACE-WITH-API-KEY" }]
+      }
+    },
+    {
+      "path_pattern": "/v1/chains",
+      "upstream_path_pattern": "/v1/chains",
+      "method": "GET",
+      "description": "Free discovery endpoint: supported chains, their symbols, address format and whether transaction history is offered.",
+      "price": 0,
+      "enabled": true,
+      "input_schema": { "type": "object", "properties": {} }
+    }
+  ]
+}
