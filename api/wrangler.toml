@@ -1,0 +1,45 @@
+name = "kashif"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# Free plan is enough for up to 10 watched addresses at 15-minute checks:
+#   KV free tier = 1,000 writes/day, 100,000 reads/day
+#   one cycle writes at most 3 records, 96 cycles/day -> under 300 writes/day
+# Cron only writes when something changed or an hour has passed since the last save.
+
+[[kv_namespaces]]
+binding = "WATCH_KV"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+# create it with:  npx wrangler kv namespace create WATCH_KV
+
+[triggers]
+crons = ["*/15 * * * *"]
+
+[vars]
+RATE_LIMIT_PER_MIN = "60"
+# watch registrations per IP per hour (each one is a KV write)
+WRITE_LIMIT_PER_HOUR = "6"
+# push registrations per IP per hour (each one is a KV write too)
+PUSH_WRITE_LIMIT_PER_HOUR = "20"
+
+# --- Web Push (v2.4.0) -------------------------------------------------
+# Generate the pair once with:  node vapid-keys.mjs
+# The public key is public by design: every browser needs it to subscribe.
+# VAPID_PUBLIC_KEY = "B..."
+#
+# The private key is a secret, never in this file:
+#   npx wrangler secret put VAPID_PRIVATE_KEY
+#
+# Where the notification should open, and the contact VAPID publishes.
+# APP_ORIGIN      = "https://kashif-cqk.pages.dev"
+# VAPID_SUBJECT   = "mailto:you@example.com"   # defaults to APP_ORIGIN if unset
+#
+# Push services we refuse to POST to, other than the known ones:
+# PUSH_ALLOWED_HOSTS = "fcm.googleapis.com,push.services.mozilla.com,push.apple.com,notify.windows.com"
+
+# After the PWA is deployed, allow the app's origin through a locked API:
+# ALLOWED_ORIGIN = "https://kashif.pages.dev"
+
+# Secret (never in this file):
+#   npx wrangler secret put API_KEY
