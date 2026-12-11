@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>كاشف — محفظة قراءة فقط</title>
+<meta name="description" content="كاشف: يوريك اللي المحافظ بتخفيه — الرصيد الحقيقي، التوكنات المزيفة، تصاريح الصرف الخطيرة، والرسوم المخفية. قراءة فقط، بدون مفاتيح." />
+<meta name="theme-color" content="#0A1020" media="(prefers-color-scheme: dark)" />
+<meta name="theme-color" content="#F6F4EF" media="(prefers-color-scheme: light)" />
+<meta name="color-scheme" content="dark light" />
+<meta name="mobile-web-app-capable" content="yes" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" href="icons/favicon.ico" sizes="any" />
+<link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png" />
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+<link rel="preload" href="fonts/plex-arabic-400.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="fonts/plex-arabic-600.woff2" as="font" type="font/woff2" crossorigin />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="كاشف" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<a class="skip-link" href="#main" id="skip-link">تخطَّ إلى المحتوى</a>
+
+<!-- icon sprite: one stroke style, 24px grid, 1.75 stroke -->
+<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3.5 10.6 12 3.6l8.5 7"/><path d="M5.8 9.4V19a1.4 1.4 0 0 0 1.4 1.4h9.6A1.4 1.4 0 0 0 18.2 19V9.4"/><path d="M10 20.4v-5.2h4v5.2"/>
+    </symbol>
+    <symbol id="i-wallet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 8.6V7.2A1.7 1.7 0 0 0 18.3 5.5H5.6A2.1 2.1 0 0 0 3.5 7.6v8.8a2.1 2.1 0 0 0 2.1 2.1h12.7a1.7 1.7 0 0 0 1.7-1.7v-1.4"/>
+      <path d="M20.5 9.2h-3.7a2.4 2.4 0 0 0 0 4.8h3.7V9.2Z"/><circle cx="16.9" cy="11.6" r=".85" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="i-radar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="1.9"/><path d="M12 3.5a8.5 8.5 0 0 1 8.5 8.5"/><path d="M12 7.2a4.8 4.8 0 0 1 4.8 4.8"/><path d="M12 20.5A8.5 8.5 0 0 1 3.5 12"/><path d="M12 16.8a4.8 4.8 0 0 1-4.8-4.8"/>
+    </symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3.2 19 6v5.6c0 4.2-2.9 7.7-7 9.2-4.1-1.5-7-5-7-9.2V6l7-2.8Z"/><path d="m9.2 12.1 2.1 2.1 4.1-4.2"/>
+    </symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M11.6 3.5H5.9A2.4 2.4 0 0 0 3.5 5.9v5.7a1.6 1.6 0 0 0 .5 1.1l7.9 7.9a1.7 1.7 0 0 0 2.4 0l5.6-5.6a1.7 1.7 0 0 0 0-2.4l-7.9-7.9a1.6 1.6 0 0 0-1.1-.5Z"/><circle cx="8.2" cy="8.2" r="1.35"/>
+    </symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="11" cy="11" r="6.8"/><path d="m16.1 16.1 4.2 4.2"/>
+    </symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+      <path d="M12 5.2v13.6M5.2 12h13.6"/>
+    </symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+      <path d="m6.4 6.4 11.2 11.2M17.6 6.4 6.4 17.6"/>
+    </symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 4.2 2.9 19.8h18.2L12 4.2Z"/><path d="M12 10v4.4"/><circle cx="12" cy="17.1" r=".95" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m5.2 12.4 4.4 4.4L18.8 7.6"/>
+    </symbol>
+    <symbol id="i-in" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M17.2 6.8 6.8 17.2"/><path d="M6.8 9.6v7.6h7.6"/>
+    </symbol>
+    <symbol id="i-out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6.8 17.2 17.2 6.8"/><path d="M9.6 6.8h7.6v7.6"/>
+    </symbol>
+    <symbol id="i-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M13.8 4.2h6v6"/><path d="M19.8 4.2 10.4 13.6"/><path d="M17.6 14.2v4.6a1.6 1.6 0 0 1-1.6 1.6H5.8a1.6 1.6 0 0 1-1.6-1.6V8.6A1.6 1.6 0 0 1 5.8 7h4.6"/>
+    </symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+      <circle cx="12" cy="12" r="4.1"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/>
+    </symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20.2 14.6A8.6 8.6 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8Z"/>
+    </symbol>
+    <symbol id="i-install" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3.6v10.8"/><path d="m7.6 10.4 4.4 4.4 4.4-4.4"/><path d="M4.6 19.8h14.8"/>
+    </symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2.6 12c3-5.1 6.2-7.4 9.4-7.4S18.4 6.9 21.4 12c-3 5.1-6.2 7.4-9.4 7.4S5.6 17.1 2.6 12Z"/><circle cx="12" cy="12" r="2.6"/>
+    </symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="4.6" y="10.4" width="14.8" height="9.6" rx="2.6"/><path d="M8.1 10.4V8a3.9 3.9 0 0 1 7.8 0v2.4"/>
+    </symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="8.4"/><path d="M12 7.4V12l3.1 1.9"/>
+    </symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="8.4"/><path d="M3.6 12h16.8"/><path d="M12 3.6c2.4 2.4 3.6 5.3 3.6 8.4s-1.2 6-3.6 8.4c-2.4-2.4-3.6-5.3-3.6-8.4S9.6 6 12 3.6Z"/>
+    </symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4.6 7.1h14.8"/><path d="M9.6 7.1V5.6a1.5 1.5 0 0 1 1.5-1.5h1.8a1.5 1.5 0 0 1 1.5 1.5v1.5"/><path d="m6.6 7.1.9 11.7a1.7 1.7 0 0 0 1.7 1.6h5.6a1.7 1.7 0 0 0 1.7-1.6l.9-11.7"/>
+    </symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20.2 12a8.2 8.2 0 1 1-2.4-5.8"/><path d="M20.4 4.2v4.6h-4.6"/>
+    </symbol>
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="8.4"/><path d="M12 11v5.4"/><circle cx="12" cy="8.1" r=".95" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="i-fee" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3.5 17.5 9 10.8l3.8 3.4 7.7-8.2"/><path d="M16.2 6h4.3v4.3"/>
+    </symbol>
+    <symbol id="i-mark" viewBox="0 0 128 128">
+      <g transform="translate(11.135,4.865)">
+        <path fill="currentColor" fill-rule="evenodd" d="M 30.00 52.00 a 30.0 30.0 0 1 0 60.0 0 a 30.0 30.0 0 1 0 -60.0 0 Z M 60.00 37.00 L 72.00 52.00 L 60.00 67.00 L 48.00 52.00 Z"/>
+        <line x1="43.03" y1="68.97" x2="23.23" y2="88.77" stroke="currentColor" stroke-width="15" stroke-linecap="round"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="top">
+  <div class="brand">
+    <span class="mark" aria-hidden="true"><svg><use href="#i-mark"></use></svg></span>
+    <div>
+      <h1 id="app-title">كاشف</h1>
+      <p class="tag" id="app-tag">قراءة فقط · بدون مفاتيح</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button id="theme-toggle" class="icon-btn" type="button" aria-label="تبديل الوضع الليلي" title="تبديل الوضع">
+      <svg id="theme-icon" aria-hidden="true"><use href="#i-sun"></use></svg>
+    </button>
+    <button id="lang-toggle" class="icon-btn wide" type="button" aria-label="English"><span class="label" id="lang-label">EN</span></button>
+    <button id="install-btn" class="icon-btn wide hidden" type="button">
+      <svg aria-hidden="true"><use href="#i-install"></use></svg><span class="label" id="install-label">تثبيت</span>
+    </button>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="أقسام كاشف">
+  <button class="tab" data-tab="home" role="tab" aria-selected="false" aria-controls="view-home">
+    <svg aria-hidden="true"><use href="#i-home"></use></svg><span data-label>عن كاشف</span>
+  </button>
+  <button class="tab" data-tab="wallet" role="tab" aria-selected="false" aria-controls="view-wallet">
+    <svg aria-hidden="true"><use href="#i-wallet"></use></svg><span data-label>المحفظة</span>
+  </button>
+  <button class="tab" data-tab="watch" role="tab" aria-selected="false" aria-controls="view-watch">
+    <svg aria-hidden="true"><use href="#i-radar"></use></svg><span data-label>المراقبة</span>
+  </button>
+  <button class="tab" data-tab="check" role="tab" aria-selected="false" aria-controls="view-check">
+    <svg aria-hidden="true"><use href="#i-shield"></use></svg><span data-label>قبل الإرسال</span>
+  </button>
+  <button class="tab" data-tab="price" role="tab" aria-selected="false" aria-controls="view-price">
+    <svg aria-hidden="true"><use href="#i-tag"></use></svg><span data-label>السعر</span>
+  </button>
+</nav>
+
+<main id="main">
+
+  <!-- ------------------------------------------------------- home -->
+  <section class="view" id="view-home" role="tabpanel" aria-labelledby="home-title"></section>
+
+  <!-- ----------------------------------------------------- wallet -->
+  <section class="view hidden" id="view-wallet" role="tabpanel">
+    <div class="view-head">
+      <h2 id="wallet-title">افحص عنوان</h2>
+      <p id="wallet-lede">الصق عنوان عام، وكاشف يجيب الرصيد الحقيقي من كل الشبكات، ويفصل التوكنات المزيفة، ويفحص تصاريح الصرف والرسوم.</p>
+    </div>
+
+    <section class="panel">
+      <form id="search-form" autocomplete="off">
+        <div class="field">
+          <label for="address" id="address-label">عنوان المحفظة</label>
+          <div class="row">
+            <input id="address" name="address" type="text" spellcheck="false" autocapitalize="off" placeholder="0x… أو bc1… أو T… أو عنوان سولانا" required />
+            <button type="submit" id="check-btn" class="btn btn-primary">
+              <svg aria-hidden="true"><use href="#i-search"></use></svg><span id="check-btn-label">افحص</span>
+            </button>
+          </div>
+        </div>
+        <p class="hint" id="hint">الصق عنوان عام فقط. كاشف ما بيطلبش ولا بيقبل مفاتيح خاصة أو عبارات استرداد.</p>
+      </form>
+      <div id="chains" class="chips" aria-label="chains"></div>
+    </section>
+
+    <section id="status" class="status hidden" role="status" aria-live="polite"></section>
+
+    <section id="alert-banner" class="hidden" aria-live="polite"></section>
+
+    <section id="summary" class="summary hidden">
+      <div class="summary-row">
+        <div>
+          <p class="summary-label" id="summary-label">إجمالي تقديري</p>
+          <p class="summary-value" id="summary-value">—</p>
+          <p class="muted" id="summary-note"></p>
+        </div>
+        <div class="summary-meta">
+          <p id="summary-address" class="mono"></p>
+          <p id="summary-time" class="muted"></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="results" class="results"></section>
+
+    <section class="notice">
+      <h2 id="notice-title">قاعدة ثابتة</h2>
+      <p id="notice-body">كاشف للقراءة فقط: ما فيهاش أي كود بيوقّع معاملة، ولا اتصال بمحفظة، ولا خانة للمفتاح الخاص أو عبارة الاسترداد. أي حد يطلب منك عبارة الاسترداد فهو محتال.</p>
+    </section>
+  </section>
+
+  <!-- ------------------------------------------------------ watch -->
+  <section class="view hidden" id="view-watch" role="tabpanel">
+    <div class="view-head">
+      <h2 id="watch-title">المراقبة — برج المراقبة</h2>
+      <p id="watch-hint">سجّل عنوان عام، وكاشف يفحصه كل ربع ساعة على السيرفر ويسجّل أي تغيير: رصيد اتحرك، توكن مزيف ظهر، تصريح صرف جديد. من غير حساب ولا إيميل — المفتاح الوحيد هو كود المراقبة المحفوظ في المتصفح ده.</p>
+    </div>
+    <section class="panel">
+      <div class="field">
+        <label for="watch-address" id="watch-address-label">عنوان تراقبه</label>
+        <div class="row">
+          <input id="watch-address" type="text" spellcheck="false" autocapitalize="off" placeholder="العنوان اللي عايز تراقبه" />
+          <button id="watch-add" class="btn btn-primary" type="button">
+            <svg aria-hidden="true"><use href="#i-plus"></use></svg><span id="watch-add-label">راقب</span>
+          </button>
+        </div>
+      </div>
+      <p class="hint" id="watch-status" aria-live="polite"></p>
+    </section>
+    <section id="watch-list" class="results"></section>
+  </section>
+
+  <!-- ------------------------------------------------------ check -->
+  <section class="view hidden" id="view-check" role="tabpanel">
+    <div class="view-head">
+      <h2 id="check-title">قبل ما تبعت</h2>
+      <p id="check-hint">الصق العنوان اللي هتبعت عليه، وكاشف يقارنه بالعناوين المحفوظة عندك ويكشف حيلة العنوان الشبيه (address poisoning) قبل ما تبعت.</p>
+    </div>
+    <section class="panel">
+      <div class="field">
+        <label for="check-address" id="check-address-label">العنوان اللي هتبعت عليه</label>
+        <div class="row">
+          <input id="check-address" type="text" spellcheck="false" autocapitalize="off" placeholder="العنوان اللي هتبعت عليه" />
+          <button id="check-run" class="btn btn-primary" type="button">
+            <svg aria-hidden="true"><use href="#i-shield"></use></svg><span id="check-run-label">افحص العنوان</span>
+          </button>
+        </div>
+      </div>
+      <div class="contacts">
+        <p class="hint" id="contacts-label">عناوينك المحفوظة (بتتقارن بيها):</p>
+        <div id="contact-list" class="tokens"></div>
+        <div class="row">
+          <input id="contact-input" type="text" spellcheck="false" autocapitalize="off" placeholder="أضف عنوان تعرفه" />
+          <button id="contact-add" class="btn btn-ghost" type="button">أضف</button>
+        </div>
+      </div>
+    </section>
+    <section id="check-result" class="results"></section>
+  </section>
+
+  <!-- ------------------------------------------------------ price -->
+  <section class="view hidden" id="view-price" role="tabpanel">
+    <section class="panel" id="price-panel"></section>
+  </section>
+</main>
+
+<footer>
+  <span id="footer-read">قراءة فقط</span><span class="sep">·</span>
+  <a id="api-link" href="#" target="_blank" rel="noopener">API</a><span class="sep">·</span>
+  <span id="version">v2.5.0</span>
+</footer>
+
+<script src="config.js"></script>
+<script src="push.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
