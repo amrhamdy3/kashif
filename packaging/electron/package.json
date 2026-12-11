@@ -1,0 +1,54 @@
+{
+  "name": "kashif-desktop",
+  "version": "2.5.0",
+  "private": true,
+  "description": "Kashif desktop shell (Electron) around the same PWA codebase",
+  "main": "main.js",
+  "scripts": {
+    "sync-web": "node ../capacitor/sync-web.mjs",
+    "start": "npm run sync-web && electron .",
+    "build:linux": "npm run sync-web && electron-builder --linux AppImage deb --publish never",
+    "build:win": "npm run sync-web && electron-builder --win nsis portable --publish never",
+    "build:mac": "npm run sync-web && electron-builder --mac dmg zip --publish never",
+    "build:dir": "npm run sync-web && electron-builder --dir --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "com.kashif.wallet",
+    "productName": "Kashif",
+    "copyright": "Kashif",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "www/**/*"
+    ],
+    "asar": true,
+    "linux": {
+      "target": ["AppImage", "deb"],
+      "category": "Finance",
+      "icon": "build/icon.png",
+      "maintainer": "Kashif"
+    },
+    "win": {
+      "target": ["nsis", "portable"],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false
+    },
+    "mac": {
+      "target": ["dmg", "zip"],
+      "category": "public.app-category.finance",
+      "icon": "build/icon.png",
+      "identity": null
+    }
+  }
+}
