@@ -8,8 +8,8 @@
 
 | المنصة | الأرتيفاكت | اتبنى فين | موجود دلوقتي؟ |
 | --- | --- | --- | --- |
-| Android | `app-debug.apk` (4 MB، موقّع بمفتاح debug) | اتبنى محليًا هنا | ✅ موجود |
-| Linux | `Kashif-2.4.2.AppImage` (108 MB) | اتبنى محليًا هنا | ✅ موجود |
+| Android | `kashif-2.5.0-debug.apk` (4 MB، موقّع بمفتاح debug) | اتبنى محليًا هنا | ✅ موجود، ومترفع على ريبو التنزيلات |
+| Linux | `Kashif-2.5.0.AppImage` (108 MB) | اتبنى محليًا هنا | ✅ موجود |
 | Windows | `.exe` (NSIS + portable) | GitHub Actions على `windows-latest` | ⚙️ متظبط، محتاج تشغيل الـ workflow |
 | macOS | `.dmg` + `.zip` غير موقّعين | GitHub Actions على `macos-14` | ⚙️ متظبط، محتاج تشغيل الـ workflow |
 | iOS | مشروع Capacitor + بناء Simulator غير موقّع | GitHub Actions على `macos-14` | ⚙️ متظبط؛ **IPA حقيقي مستحيل** بدون ماك وحساب Apple مدفوع |
@@ -47,11 +47,26 @@ npm run build:win
 
 | الملف | بيعمل إيه | الأرتيفاكت |
 | --- | --- | --- |
-| `.github/workflows/build-android.yml` | JDK 21 + Android SDK + `assembleDebug` | `kashif-android-debug-apk` |
-| `.github/workflows/build-desktop.yml` | مصفوفة Linux/Windows/macOS + electron-builder | `kashif-linux`, `kashif-windows`, `kashif-macos-unsigned` |
-| `.github/workflows/build-ios.yml` | `xcodebuild` للـ Simulator بدون توقيع | `kashif-ios-simulator-app-unsigned` |
+| `.github/workflows/release-desktop.yml` | مصفوفة Linux/Windows/macOS + electron-builder + نشر الأرتيفاكتس | حزم سطح المكتب |
+| `.github/workflows/build-macos.yml` | بناء macOS على `macos-latest` (مش بوابة نشر) | حزم macOS للتجربة |
+| `.github/workflows/build-linux-arm64.yml` | بناء Linux arm64 على `ubuntu-24.04-arm` (مش بوابة نشر) | AppImage وdeb لـ arm64 |
+| `.github/workflows/attach-apk.yml` | يدوي فقط: بينزّل الـ APK، بيتأكد من الـ sha256، وبيرفعه على `kashif-releases` | `kashif-<version>-debug.apk` |
+| `.github/workflows/android-release.yml` | يدوي فقط: `bundleRelease` موقّع → AAB جاهز لـ Google Play | `kashif-<version>-release-aab` |
 
-كل الـ workflows بتشتغل على push لـ `main` (أو يدويًا من `workflow_dispatch`)، وبتحتاج متغير ريبو اسمه `KASHIF_API_BASE` (Settings → Variables). لو ناقص، بيطلع تحذير والتطبيق بيطلب الرابط عند أول تشغيل.
+كل الـ workflows بتشتغل على push لـ `main` (أو يدويًا من `workflow_dispatch`) ما عدا الاتنين الأخيرين، وبيعتمدوا على متغير ريبو اسمه `KASHIF_API_BASE` (Settings → Variables). لو ناقص، بيطلع تحذير والتطبيق بيطلب الرابط عند أول تشغيل.
+
+### اللي محتاجه `android-release.yml`
+
+أربع أسرار في Settings → Secrets and variables → Actions:
+
+| السر | إيه هو |
+| --- | --- |
+| `ANDROID_KEYSTORE_BASE64` | الـ keystore (`.jks`) مشفّر base64 |
+| `ANDROID_KEYSTORE_PASSWORD` | باسورد الـ keystore |
+| `ANDROID_KEY_ALIAS` | اسم المفتاح جوه الـ keystore (افتراضي `kashif`) |
+| `ANDROID_KEY_PASSWORD` | باسورد المفتاح |
+
+الـ workflow بيكتب الـ keystore في `RUNNER_TEMP` وبيمسحه في خطوة `always()`، وبيرفض يبني لو `ANDROID_KEYSTORE_BASE64` ناقص. **المشروع ده لسه ما اتبناش ولا مرة**: مفيش Android SDK في البيئة اللي اتجهّز فيها، فأول بناء حقيقي هو أول تحقق. وبيستهدف API 36 مع AGP 8.9.1 وGradle 8.11.1، وده أحدث من اللي اتبنى بيه الـ APK المنشور (AGP 8.7.2)، يعني أول AAB مش هي طبق الأصل من الـ APK اللي على الموقع.
 
 ## صلاحيات الأغلفة
 
