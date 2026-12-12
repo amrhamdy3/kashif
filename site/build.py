@@ -110,8 +110,9 @@ def dl_cards(mod, lang, prefix):
         rows = []
         for r in g["rows"]:
             if r["status"] == "live":
-                ctrl = ('<a class="dl-btn" href="%s%s" download aria-label="%s">%s</a>'
-                        % (RELEASE_BASE, r["file"], chrome["dl_aria"] % r["name"], mod.ICON["download"]))
+                href = r.get("url") or (RELEASE_BASE + r["file"])
+                ctrl = ('<a class="dl-btn" href="%s" download aria-label="%s">%s</a>'
+                        % (href, chrome["dl_aria"] % r["name"], mod.ICON["download"]))
             else:
                 ctrl = '<span class="dl-soon">%s</span>' % chrome["soon"]
             meta = ""
@@ -222,7 +223,7 @@ def footer(mod, prefix, home_href, dl_href):
       <a href="{home}#chains">{foot_chains}</a>
       <a href="{home}#faq">{foot_faq}</a>
     </nav>
-    <p class="foot-meta">{rule}<span class="dot">·</span>{ver}<span class="dot">·</span>kashif-site.pages.dev</p>
+    <p class="foot-meta">{rule}<span class="dot">·</span>{ver}<span class="dot">·</span>kashif-site-ujs.pages.dev</p>
   </div>
 </footer>
 <script src="{p}site.js?v={jsv}" defer></script>
