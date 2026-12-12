@@ -10,7 +10,7 @@ workers_dev = true
 
 [[kv_namespaces]]
 binding = "WATCH_KV"
-id = "REPLACE_WITH_KV_NAMESPACE_ID"
+id = "28cce88d5933499eaaf86d4605ee7756"
 # create it with:  npx wrangler kv namespace create WATCH_KV
 
 [triggers]
@@ -26,13 +26,13 @@ PUSH_WRITE_LIMIT_PER_HOUR = "20"
 # --- Web Push (v2.4.0) -------------------------------------------------
 # Generate the pair once with:  node vapid-keys.mjs
 # The public key is public by design: every browser needs it to subscribe.
-# VAPID_PUBLIC_KEY = "B..."
+VAPID_PUBLIC_KEY = "BN11h6MT47lsBdriiwHsxofm9urk1YI6dwxs2TH8iDnsMFVGwzrTk8G4kjfsbnfRoAi49VRsnEtTeKM6Z9WbF9w"
 #
 # The private key is a secret, never in this file:
 #   npx wrangler secret put VAPID_PRIVATE_KEY
 #
 # Where the notification should open, and the contact VAPID publishes.
-# APP_ORIGIN      = "https://kashif-cqk.pages.dev"
+APP_ORIGIN      = "https://kashif-cqk.pages.dev"
 # VAPID_SUBJECT   = "mailto:you@example.com"   # defaults to APP_ORIGIN if unset
 #
 # Push services we refuse to POST to, other than the known ones:
