@@ -6,7 +6,7 @@
 ## GET /health
 
 ```json
-{ "ok": true, "service": "kashif-api", "version": "2.4.0", "read_only": true,
+{ "ok": true, "service": "kashif-api", "version": "2.4.2", "read_only": true,
   "features": ["balances", "token-discovery", "suspicious-token-flags", "erc20-approvals", "fees", "watchtower", "address-poisoning-check", "web-push"],
   "watch_limits": { "maxWatches": 10, "perRun": 3, "maxAlerts": 60, "maxChains": 6, "inactivityDays": 30 },
   "push": { "configured": true, "public_key": "B…", "max_devices_per_watch": 5, "ttl_seconds": 900 } }
@@ -92,6 +92,8 @@
 | --- | --- | --- |
 | `bad_address` / `wrong_chain_kind` / `unknown_chain` | 400 | عنوان أو شبكة مش مطابقة |
 | `unauthorized` | 401 | مفتاح ناقص (لو `API_KEY` مضبوط) |
+| `missing_token` | 401 | مسار المراقبة محتاج `?token=` — كود المراقبة هو المفتاح الوحيد |
+| `missing_watch` | 400 | ناقص `watch_id` أو `token` في تسجيل التنبيهات أو إلغائها |
 | `watch_not_found` | 404 | مفيش مراقبة بالكود ده |
 | `rate_limited` / `watch_limit` | 429 | تعدّيت الحد |
 | `watch_not_configured` | 503 | الـ KV مش مربوط على النشرة دي |
