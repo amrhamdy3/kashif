@@ -88,7 +88,7 @@ npx wrangler pages deploy . --project-name kashif
 ```bash
 cd api
 npx wrangler secret put API_KEY
-npx wrangler deploy --var ALLOWED_ORIGIN:https://kashif.pages.dev
+npx wrangler deploy --var ALLOWED_ORIGIN:https://kashif-cqk.pages.dev
 ```
 
 ## حدود الخطة المجانية (بصراحة)
@@ -114,3 +114,5 @@ cd site && python3 build.py
 ```
 
 `BASE` في `site/build.py` هو أصل الروابط الأساسية (canonical وhreflang وog:url).
+
+`site/_headers` فيه هيدرز الأمان (CSP وReferrer-Policy وغيره) وقواعد الكاش، وبيترفع مع الموقع زي ما هو؛ `build.py` بيكتب صفحات الـ HTML بس ومش بيلمسه.
