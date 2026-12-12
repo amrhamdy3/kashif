@@ -49,6 +49,7 @@ ICON = {
     "apple": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.6 12.4c0-2.1 1.7-3.1 1.8-3.2-1-1.4-2.5-1.6-3-1.6-1.3-.1-2.5.7-3.1.7-.7 0-1.7-.7-2.8-.7-1.4 0-2.8.8-3.5 2.1-1.5 2.6-.4 6.4 1.1 8.5.7 1 1.5 2.2 2.6 2.1 1-.04 1.4-.7 2.7-.7s1.6.6 2.7.6c1.1 0 1.8-1 2.5-2 .8-1.2 1.1-2.3 1.1-2.4-.02-.01-2.1-.8-2.1-3.4Z"/><path d="M13.6 6.1c.6-.7 1-1.7.9-2.7-.9.04-2 .6-2.6 1.3-.6.6-1 1.6-.9 2.6 1 .1 2-.5 2.6-1.2Z"/></svg>',
     "windows": '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 6.2 11 5v6.2H4Zm0 11.6V12.4h7v6.4Zm8-13 8-1.1v7.5h-8Zm0 6.4h8V20l-8-1.1Z"/></svg>',
     "linux": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.4 6.6a3.6 3.6 0 0 1 7.2 0c0 1.6-.5 2.3-.5 3.4 0 1.7 2.6 3.2 2.6 6.1 0 1.5-.7 2.5-1.8 2.5-1 0-1.4-.6-2.5-.6h-2.8c-1.1 0-1.5.6-2.5.6-1.1 0-1.8-1-1.8-2.5 0-2.9 2.6-4.4 2.6-6.1 0-1.1-.5-1.8-.5-3.4Z"/><path d="M10.6 7.4h.1M13.4 7.4h.1"/></svg>',
+    "android": '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.4 5.1 8.6 7a6.7 6.7 0 0 1 6.8 0l1.2-1.9.8.5-1.2 1.9A6.3 6.3 0 0 1 18.5 12H5.5a6.3 6.3 0 0 1 2.3-4.5L6.6 5.6Zm2.1 4.2a.9.9 0 1 0 0 1.8.9.9 0 0 0 0-1.8Zm5 0a.9.9 0 1 0 0 1.8.9.9 0 0 0 0-1.8Z"/><path d="M5.9 13.4h12.2v5.1a1.7 1.7 0 0 1-1.7 1.7H7.6a1.7 1.7 0 0 1-1.7-1.7Zm-2.6.3a1.1 1.1 0 0 1 1.1 1.1v3.4a1.1 1.1 0 0 1-2.2 0v-3.4a1.1 1.1 0 0 1 1.1-1.1Zm17.4 0a1.1 1.1 0 0 1 1.1 1.1v3.4a1.1 1.1 0 0 1-2.2 0v-3.4a1.1 1.1 0 0 1 1.1-1.1Z"/></svg>',
     "download": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10.4M7.6 10.6 12 15l4.4-4.4M5 19h14"/></svg>',
     "clock": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.6V12l3 1.9"/></svg>',
 }
@@ -390,20 +391,32 @@ CLOSE = """
 
 DL_INTRO = {
     "eyebrow": "التحميل",
-    "title": "نسخة سطح المكتب من كاشف",
-    "lead": "نفس التطبيق، في غلاف مستقل لكل نظام. مفيش صلاحيات زيادة: التطبيق بيقرا عنوان عام بس، زي المتصفح بالظبط.",
+    "title": "كاشف على جهازك",
+    "lead": "نفس التطبيق، في غلاف مستقل لكل نظام: سطح مكتب أو أندرويد. مفيش صلاحيات زيادة: التطبيق بيقرا عنوان عام بس، زي المتصفح بالظبط.",
     "note": "التطبيق شغال من المتصفح على أي جهاز من غير أي تحميل. اللي تحت لللي عايز أيقونة على سطح المكتب.",
 }
 
 # status: "soon" = build not published yet, "live" = file exists at `file`
 DL_GROUPS = [
     {
+        "icon": "android",
+        "title": "أندرويد",
+        "meta": "apk · تثبيت مباشر على الموبايل",
+        "rows": [
+            {"name": "أندرويد · APK", "detail": "apk · نسخة debug", "file": "kashif-2.5.0-debug.apk", "status": "live", "size": "4.28 MB", "sha": "a4e02cf8363c55f2b3573c4837efac32b57ef62b8865089a28c6f5ce5bc99028", "url": "https://kashif-cqk.pages.dev/download/kashif-2.5.0-debug.apk"},
+        ],
+        "install": [
+            "البناء ده موقّع بمفتاح debug، فأندرويد هيسألك تسمح بالتثبيت من مصدر غير معروف: اسمح مرة واحدة وكمّل.",
+            "التطبيق شغال من المتصفح على طول من غير أي تحميل، فلو مش عايز تثبّت حاجة افتحه من البراوزر.",
+        ],
+    },
+    {
         "icon": "apple",
         "title": "macOS",
         "meta": "dmg · موقّع مش من Apple، فالتثبيت محتاج خطوة زيادة",
         "rows": [
-            {"name": "macOS · Apple silicon", "detail": "dmg · M1 وما بعده", "file": "Kashif-2.5.0-arm64.dmg", "status": "soon"},
-            {"name": "macOS · Intel", "detail": "dmg · أجهزة إنتل", "file": "Kashif-2.5.0-x64.dmg", "status": "soon"},
+            {"name": "macOS · Apple silicon", "detail": "dmg · M1 وما بعده", "file": "Kashif-2.5.0-arm64.dmg", "status": "live", "size": "93.9 MB", "sha": "2266764a8f0f4b2b3f61abd51f56d72958674375b6f2530f390e43946119b528"},
+            {"name": "macOS · Intel", "detail": "dmg · أجهزة إنتل", "file": "Kashif-2.5.0-x64.dmg", "status": "live", "size": "98.3 MB", "sha": "51adf787f53d0904ae991e822c8c5547c0c499ad57e916315a0c47987d15e325"},
         ],
         "install": [
             "افتح ملف dmg واسحب كاشف لمجلد التطبيقات.",
@@ -415,7 +428,7 @@ DL_GROUPS = [
         "title": "ويندوز",
         "meta": "exe · ويندوز 10 و11، معمارية x64",
         "rows": [
-            {"name": "ويندوز · x64", "detail": "exe · ويندوز 10 و11", "file": "Kashif.Setup.2.5.0.exe", "status": "live", "size": "77.6 MB", "sha": "0ee315acd35c41740629c6474a83a8ac045adccba80ad1c5704e2ae0ed930ae0"},
+            {"name": "ويندوز · x64", "detail": "exe · ويندوز 10 و11", "file": "Kashif.Setup.2.5.0.exe", "status": "live", "size": "77.6 MB", "sha": "96014a0f5406ad771a2cf533be2183709b29c6255868a8c1ac1b924522f2ed3f"},
         ],
         "install": [
             "شغّل ملف التثبيت. بيتثبت لحسابك، ومش محتاج صلاحيات مدير.",
@@ -427,7 +440,7 @@ DL_GROUPS = [
         "title": "لينكس · AppImage",
         "meta": "AppImage · أي توزيعة، من غير تثبيت",
         "rows": [
-            {"name": "لينكس · AppImage، x64", "detail": "AppImage · أي توزيعة", "file": "Kashif-2.5.0.AppImage", "status": "live", "size": "103 MB", "sha": "7470525567cea5c456103f84be58d29f1e298b40f7bbb733d23e846b4e859d87"},
+            {"name": "لينكس · AppImage، x64", "detail": "AppImage · أي توزيعة", "file": "Kashif-2.5.0.AppImage", "status": "live", "size": "103 MB", "sha": "0334285af663e452af441fe3f41cc11531c42c2b734bfe0e00b44123a78090d2"},
             {"name": "لينكس · AppImage، Arm", "detail": "AppImage · أي توزيعة", "file": "Kashif-2.5.0-arm64.AppImage", "status": "soon"},
         ],
         "install": [
@@ -441,7 +454,7 @@ DL_GROUPS = [
         "title": "لينكس · deb",
         "meta": "deb · دبيان وأوبونتو",
         "rows": [
-            {"name": "دبيان وأوبونتو · x64", "detail": "deb", "file": "kashif-desktop_2.5.0_amd64.deb", "status": "live", "size": "71.7 MB", "sha": "c883ba563650d3ed1802829e3b23d1437bad480031863dfe56f8674dc06db37c"},
+            {"name": "دبيان وأوبونتو · x64", "detail": "deb", "file": "kashif-desktop_2.5.0_amd64.deb", "status": "live", "size": "71.7 MB", "sha": "59066be08e7d9b3ecd4722130772f1e495dbe70c90c25f49962059719c3d80c1"},
             {"name": "دبيان وأوبونتو · Arm", "detail": "deb", "file": "kashif_2.5.0_arm64.deb", "status": "soon"},
         ],
         "install": [
@@ -454,8 +467,8 @@ DL_GROUPS = [
 
 DL_FOOT = {
     "status_title": "حالة البناء",
-    "status_body": "تلات نسخ متاحة للتحميل دلوقتي: ويندوز x64، ولينكس x64 (AppImage و deb). صفوف macOS ولينكس Arm لسه في الطريق، ومفيش زرار تحميل بيوَدّي لملف مش موجود. ولو مش عايز تحمّل أي حاجة، التطبيق شغال من المتصفح على طول.",
+    "status_body": "خمس نسخ متاحة للتحميل دلوقتي: أندرويد، وmacOS (Apple silicon و Intel)، وويندوز x64، ولينكس x64 (AppImage و deb). صفوف لينكس Arm بس هي اللي لسه في الطريق، ومفيش زرار تحميل بيوَدّي لملف مش موجود. ولو مش عايز تحمّل أي حاجة، التطبيق شغال من المتصفح على طول.",
     "versions_title": "التحقق من الملف",
-    "versions_body": "تحت كل زرار تحميل مكتوبة بصمة SHA-256 للملف. نفس البصمات موجودة في SHA256SUMS.txt على صفحة الإصدار: قارن البصمة قبل التثبيت.",
+    "versions_body": "تحت كل زرار تحميل مكتوبة بصمة SHA-256 للملف، وهي المرجع: قارنها قبل التثبيت. بصمات ويندوز ولينكس x64 موجودة كمان في SHA256SUMS.txt على صفحة الإصدار، لكن نسختي macOS مش مذكورين في الملف ده، فاعتمد على البصمة المكتوبة على الصفحة دي. ملاحظة صغيرة: جوه الملف اسم نسخة ويندوز مكتوب بمسافات (Kashif Setup 2.5.0.exe) بدل النقط، وهو نفس الملف بالظبط.",
     "back": "رجوع للصفحة الرئيسية",
 }
