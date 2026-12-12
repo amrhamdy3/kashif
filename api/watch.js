@@ -236,10 +236,9 @@ async function save(env, record) {
 export async function getWatch(env, id, token) {
   const record = await load(env, id);
   if (!record) return null;
-  if (token) {
-    const hash = await hashToken(token);
-    if (hash !== record.token_hash) return null;
-  }
+  if (!token) return null;
+  const hash = await hashToken(token);
+  if (hash !== record.token_hash) return null;
   return record;
 }
 
