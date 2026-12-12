@@ -940,3 +940,14 @@ details p {
   .dl-grid { grid-template-columns: 1fr 1fr; }
   .dl-foot { grid-template-columns: 1fr 1fr; gap: var(--sp-6); }
 }
+
+
+/* Long-form pages: privacy and anything else that is read, not skimmed. */
+.legal { max-width: 68ch; }
+.legal h2 { font-size: 1.25rem; margin: 2rem 0 .6rem; letter-spacing: -.01em; }
+.legal h2:first-child { margin-top: 0; }
+.legal p, .legal li { color: var(--ink-2); line-height: 1.75; }
+.legal p { margin: 0 0 .9rem; }
+.legal ul { margin: 0 0 1.2rem; padding-inline-start: 1.2rem; }
+.legal li { margin: .35rem 0; }
+.legal a { color: var(--brass); text-decoration: underline; text-underline-offset: 3px; }
