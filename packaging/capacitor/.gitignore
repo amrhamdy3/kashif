@@ -1,0 +1,22 @@
+# Generated from ../../pwa by npm run sync-web
+www/
+
+node_modules/
+
+# Capacitor regenerates these on every sync
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/app/capacitor.build.gradle
+android/capacitor-cordova-android-plugins/
+
+# Gradle and Android build output
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.iml
+.idea/
+
+# Never commit a signing key
+*.jks
+*.keystore
