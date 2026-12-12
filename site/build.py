@@ -48,6 +48,10 @@ CHROME = {
         "dl_title": "التحميل — كاشف",
         "dl_desc": "نسخ كاشف لسطح المكتب: macOS وويندوز ولينكس. نفس التطبيق في غلاف مستقل، بنفس القاعدة: بدون مفاتيح وبدون توقيع.",
         "install": "طريقة التثبيت",
+        "pv_title": "سياسة الخصوصية — كاشف",
+        "pv_desc": "سياسة الخصوصية في كاشف: إيه اللي بيتخزن، وإيه اللي بيتبعت لمين، ومفيش تتبّع.",
+        "foot_pv": "الخصوصية",
+        "pv_href": "privacy/",
     },
     "en": {
         "nav_dl": "Download",
@@ -65,6 +69,10 @@ CHROME = {
         "dl_title": "Download — Kashif",
         "dl_desc": "Kashif for the desktop: macOS, Windows and Linux. The same app in its own shell, with the same rule: no keys, no signing.",
         "install": "How to install",
+        "pv_title": "Privacy policy — Kashif",
+        "pv_desc": "Kashif privacy policy: what is stored, what goes where, and no tracking.",
+        "foot_pv": "Privacy",
+        "pv_href": "privacy/",
     },
 }
 
@@ -222,6 +230,7 @@ def footer(mod, prefix, home_href, dl_href):
       <a href="{home}#security">{foot_sec}</a>
       <a href="{home}#chains">{foot_chains}</a>
       <a href="{home}#faq">{foot_faq}</a>
+      <a href="{pv}">{foot_pv}</a>
     </nav>
     <p class="foot-meta">{rule}<span class="dot">·</span>{ver}<span class="dot">·</span>kashif-site-ujs.pages.dev</p>
   </div>
@@ -231,7 +240,7 @@ def footer(mod, prefix, home_href, dl_href):
 </html>
 """.format(mark=mod.ICON["mark"], tag=mod.UI["brand_tag"], app=APP, dl=dl_href, home=home_href,
            foot_app=c["foot_app"], foot_dl=c["foot_dl"], foot_sec=c["foot_sec"],
-           foot_chains=c["foot_chains"], foot_faq=c["foot_faq"],
+           foot_chains=c["foot_chains"], foot_faq=c["foot_faq"], pv=c["pv_href"], foot_pv=c["foot_pv"],
            rule=c["foot_rule"], ver=c["foot_ver"], p=prefix, jsv=JS_V)
 
 
@@ -295,25 +304,61 @@ def build_download(mod, prefix, depth, canonical, alt_ar, alt_en, home_href, lan
     return html
 
 
+
+def build_privacy(mod, prefix, depth, canonical, alt_ar, alt_en, home_href, lang_href):
+    lang = mod.SITE["lang"]
+    c = CHROME[lang]
+    p = mod.PRIVACY
+    body = """
+<section class="hero dl-hero">
+  <div class="wrap hero-in">
+    <div class="hero-copy">
+      <p class="eyebrow">{eyebrow}</p>
+      <h1>{title}</h1>
+      <p class="hero-note"><span>{updated}</span></p>
+    </div>
+  </div>
+</section>
+<section class="block">
+  <div class="wrap legal">
+{body}
+    <p class="hint-row"><a href="{home}">{back}</a></p>
+  </div>
+</section>
+""".format(eyebrow=p["eyebrow"], title=p["title"], updated=p["updated"],
+           body=p["body"], home=home_href, back=c["back"])
+
+    html = head(mod, prefix, canonical, alt_ar, alt_en, c["pv_title"], p["desc"])
+    nav = [(home_href, c["home"])]
+    html += header(mod, prefix, nav, lang_href, "download/", False, home_href)
+    html += body
+    html += footer(mod, prefix, home_href, "download/")
+    return html
+
+
 PAGES = [
     # path, builder, prefix, depth, canonical, home_href, lang_href
     ("index.html", build_home, "", 0, BASE + "/", "./", "en/"),
     ("en/index.html", build_home, "../", 1, BASE + "/en/", "../", "../"),
     ("download/index.html", build_download, "../", 1, BASE + "/download/", "../", "../en/download/"),
     ("en/download/index.html", build_download, "../../", 2, BASE + "/en/download/", "../../", "../../download/"),
+    ("privacy/index.html", build_privacy, "../", 1, BASE + "/privacy/", "../", "../en/privacy/"),
+    ("en/privacy/index.html", build_privacy, "../../", 2, BASE + "/en/privacy/", "../../", "../../privacy/"),
 ]
 
+# Arabic and English twins, so hreflang is right on every page.
+ALTERNATES = {
+    "index.html": (BASE + "/", BASE + "/en/"),
+    "en/index.html": (BASE + "/", BASE + "/en/"),
+    "download/index.html": (BASE + "/download/", BASE + "/en/download/"),
+    "en/download/index.html": (BASE + "/download/", BASE + "/en/download/"),
+    "privacy/index.html": (BASE + "/privacy/", BASE + "/en/privacy/"),
+    "en/privacy/index.html": (BASE + "/privacy/", BASE + "/en/privacy/"),
+}
+
 for path, builder, prefix, depth, canonical, home_href, lang_href in PAGES:
-    alt_ar = BASE + "/" + ("" if path == "index.html" else "download/" if path == "download/index.html" else "")
-    if path == "en/index.html":
-        alt_ar, alt_en = BASE + "/", BASE + "/en/"
-    elif path == "download/index.html":
-        alt_ar, alt_en = BASE + "/download/", BASE + "/en/download/"
-    elif path == "en/download/index.html":
-        alt_ar, alt_en = BASE + "/download/", BASE + "/en/download/"
-    else:
-        alt_ar, alt_en = BASE + "/", BASE + "/en/"
-    mod = AR if path in ("index.html", "download/index.html") else EN
+    alt_ar, alt_en = ALTERNATES[path]
+    mod = AR if path in ("index.html", "download/index.html", "privacy/index.html") else EN
     html = builder(mod, prefix, depth, canonical, alt_ar, alt_en, home_href, lang_href)
     out = os.path.join(HERE, path)
     os.makedirs(os.path.dirname(out) or HERE, exist_ok=True)
