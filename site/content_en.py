@@ -443,3 +443,59 @@ DL_FOOT = {
     "versions_body": "Each download shows the file's SHA-256 under the button, and that printed digest is the reference: compare it before installing. The Windows and Linux x64 digests are also in SHA256SUMS.txt on the release page, but the two macOS builds are not listed in that file, so use the digest on this page for those. One small note: inside that file the Windows build is labelled with spaces (Kashif Setup 2.5.0.exe) instead of dots, and it is the same file.",
     "back": "Back to the home page",
 }
+
+
+
+PRIVACY = {
+    "eyebrow": "Privacy",
+    "title": "Privacy policy",
+    "desc": "What Kashif sees, what it stores, and what goes where. No account, no email, no tracking.",
+    "updated": "Last updated: 12 December 2026",
+    "body": """
+<h2>The short version</h2>
+<p>Kashif reads public blockchain data. There is no account, no email, no name, no cookies, no analytics and no ads. What you give it is a public wallet address, which is already visible on the chain.</p>
+
+<h2>What we do not collect</h2>
+<ul>
+  <li>No sign-up, no account, no password.</li>
+  <li>No name, no email address, no phone number.</li>
+  <li>No cookies, no analytics, no tracking pixels, on this site or in the app.</li>
+  <li>No private keys, no seed phrases, no signing, no connection to your wallet. Kashif never asks for them.</li>
+  <li>No selling of data, no sharing for advertising, no profiling.</li>
+</ul>
+
+<h2>What is stored on your device</h2>
+<p>The app keeps a few small things in your browser (localStorage) so it can work without an account:</p>
+<ul>
+  <li>The light or dark theme you picked.</li>
+  <li>The last address you opened.</li>
+  <li>Your watch list: the addresses you registered and each watch's token, which is the only key to that record.</li>
+  <li>Addresses you saved for the lookalike check before sending.</li>
+</ul>
+<p>These stay on your device. Clearing the site's data in your browser removes all of them.</p>
+
+<h2>When you look up an address</h2>
+<p>The address goes from your browser to the Kashif service on Cloudflare, which asks free public data sources for balances, tokens, approvals, transactions and prices: public JSON-RPC nodes, Blockscout, mempool.space, a public Solana node, TronGrid, and the price sources CoinGecko, Kraken and Coinbase. So the address you look up reaches those providers, exactly as it would in any public query against the chain. Nothing about you is sent with it.</p>
+<p>Like any website, the hosting provider (Cloudflare) records the usual request data (time, IP address, browser type) to deliver the service and prevent abuse, under their own policies.</p>
+
+<h2>The watchtower</h2>
+<p>If you register an address to watch, the service keeps on its servers: the address itself, a snapshot of its state (balances and approvals) so a change can be noticed, and the alerts it produced. That record is keyed by a random watch token, which is the only way to reach it. It is not linked to any account or person.</p>
+<ul>
+  <li>At most 60 alerts per address; the oldest are dropped.</li>
+  <li>A watch with no activity for 30 days is deleted automatically.</li>
+  <li>You can delete a watch from the app at any time, and its record is removed from the server.</li>
+</ul>
+
+<h2>Notifications</h2>
+<p>Notifications are optional and only work if you allow them. When you do, your browser gives Kashif a push endpoint for that device plus two encryption keys, which are stored with the watch so the service can send the alert. The alert travels through your browser vendor's push service (Google, Mozilla, Apple or Microsoft), which delivers it to the device. You can turn them off in the app or in your browser settings at any time.</p>
+
+<h2>Children</h2>
+<p>Kashif is not directed at children, has no accounts, and collects no personal data from anyone.</p>
+
+<h2>Changes to this policy</h2>
+<p>If any of this changes, the date above changes and the change is described on this page. The version published here is the one in force.</p>
+
+<h2>Contact</h2>
+<p>For any privacy question or a deletion request, open an issue in the public repository: <a href="https://github.com/amrhamdy3/kashif-releases/issues" rel="noopener">github.com/amrhamdy3/kashif-releases/issues</a>.</p>
+""",
+}
