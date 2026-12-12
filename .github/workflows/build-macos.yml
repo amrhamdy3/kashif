@@ -43,3 +43,35 @@ jobs:
           path: packaging/electron/dist/*.dmg
           if-no-files-found: warn
           retention-days: 7
+
+  release:
+    name: Attach the dmgs to the public release
+    needs: build
+    if: always()
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Rename the two dmgs to the published names
+        run: |
+          set -e
+          find artifacts -name '*.dmg' -print
+          arm=$(find artifacts -path '*Apple silicon*' -name '*.dmg' | head -1)
+          intel=$(find artifacts -path '*Intel*' -name '*.dmg' | head -1)
+          echo "arm=$arm"; echo "intel=$intel"
+          [ -n "$arm" ] && cp "$arm" Kashif-2.5.0-arm64.dmg
+          [ -n "$intel" ] && cp "$intel" Kashif-2.5.0-x64.dmg
+          ls -l *.dmg || true
+          sha256sum *.dmg || true
+
+      - name: Upload the dmgs to the public release
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+          GH_REPO: amrhamdy3/kashif-releases
+        run: |
+          set -e
+          ls -l *.dmg
+          gh release upload kashif-v2.5.0 Kashif-2.5.0-arm64.dmg Kashif-2.5.0-x64.dmg --clobber
