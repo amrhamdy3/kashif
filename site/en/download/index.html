@@ -52,8 +52,8 @@
   <div class="wrap hero-in">
     <div class="hero-copy">
       <p class="eyebrow">Download</p>
-      <h1>Kashif for the desktop</h1>
-      <p class="lead">The same app in its own shell for each system. No extra permissions: it reads a public address, exactly like the browser does.</p>
+      <h1>Kashif on your device</h1>
+      <p class="lead">The same app in its own shell for each system: desktop or Android. No extra permissions: it reads a public address, exactly like the browser does.</p>
       <p class="hero-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M12 11v5.4M12 7.9v.1"/></svg> <span>The app already runs in the browser on any device with no download at all. What follows is for a desktop icon.</span></p>
     </div>
   </div>
@@ -63,17 +63,33 @@
     <div class="dl-grid">
       <article class="dl-card">
         <header class="dl-head">
+          <span class="dl-ico"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.4 5.1 8.6 7a6.7 6.7 0 0 1 6.8 0l1.2-1.9.8.5-1.2 1.9A6.3 6.3 0 0 1 18.5 12H5.5a6.3 6.3 0 0 1 2.3-4.5L6.6 5.6Zm2.1 4.2a.9.9 0 1 0 0 1.8.9.9 0 0 0 0-1.8Zm5 0a.9.9 0 1 0 0 1.8.9.9 0 0 0 0-1.8Z"/><path d="M5.9 13.4h12.2v5.1a1.7 1.7 0 0 1-1.7 1.7H7.6a1.7 1.7 0 0 1-1.7-1.7Zm-2.6.3a1.1 1.1 0 0 1 1.1 1.1v3.4a1.1 1.1 0 0 1-2.2 0v-3.4a1.1 1.1 0 0 1 1.1-1.1Zm17.4 0a1.1 1.1 0 0 1 1.1 1.1v3.4a1.1 1.1 0 0 1-2.2 0v-3.4a1.1 1.1 0 0 1 1.1-1.1Z"/></svg></span>
+          <div><h2>Android</h2><p>apk · installs straight onto the phone</p></div>
+        </header>
+        <ul class="dl-rows">
+          <li class="dl-row">
+            <div class="dl-info"><b>Android · APK</b><span>apk · debug build</span><code class="dl-file">kashif-2.5.0-debug.apk</code><p class="dl-meta"><span class="dl-size" dir="ltr">4.28 MB</span><span class="dl-sha" dir="ltr">sha256 <code>a4e02cf8363c55f2b3573c4837efac32b57ef62b8865089a28c6f5ce5bc99028</code></span></p></div>
+            <a class="dl-btn" href="https://kashif-cqk.pages.dev/download/kashif-2.5.0-debug.apk" download aria-label="Download Android · APK"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10.4M7.6 10.6 12 15l4.4-4.4M5 19h14"/></svg></a>
+          </li>
+        </ul>
+        <div class="dl-install"><h3>How to install</h3><ul>
+            <li>This build is debug-signed, so Android will ask you to allow installing from an unknown source: allow it once and carry on.</li>
+            <li>The app already runs in the browser with no download at all, so if you would rather not install anything, open it there.</li>
+        </ul></div>
+      </article>
+      <article class="dl-card">
+        <header class="dl-head">
           <span class="dl-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.6 12.4c0-2.1 1.7-3.1 1.8-3.2-1-1.4-2.5-1.6-3-1.6-1.3-.1-2.5.7-3.1.7-.7 0-1.7-.7-2.8-.7-1.4 0-2.8.8-3.5 2.1-1.5 2.6-.4 6.4 1.1 8.5.7 1 1.5 2.2 2.6 2.1 1-.04 1.4-.7 2.7-.7s1.6.6 2.7.6c1.1 0 1.8-1 2.5-2 .8-1.2 1.1-2.3 1.1-2.4-.02-.01-2.1-.8-2.1-3.4Z"/><path d="M13.6 6.1c.6-.7 1-1.7.9-2.7-.9.04-2 .6-2.6 1.3-.6.6-1 1.6-.9 2.6 1 .1 2-.5 2.6-1.2Z"/></svg></span>
           <div><h2>macOS</h2><p>dmg · not signed by Apple, so first launch takes one extra step</p></div>
         </header>
         <ul class="dl-rows">
           <li class="dl-row">
-            <div class="dl-info"><b>macOS · Apple silicon</b><span>dmg · M1 and later</span><code class="dl-file">Kashif-2.5.0-arm64.dmg</code></div>
-            <span class="dl-soon">On the way</span>
+            <div class="dl-info"><b>macOS · Apple silicon</b><span>dmg · M1 and later</span><code class="dl-file">Kashif-2.5.0-arm64.dmg</code><p class="dl-meta"><span class="dl-size" dir="ltr">93.9 MB</span><span class="dl-sha" dir="ltr">sha256 <code>2266764a8f0f4b2b3f61abd51f56d72958674375b6f2530f390e43946119b528</code></span></p></div>
+            <a class="dl-btn" href="https://github.com/amrhamdy3/kashif-releases/releases/download/kashif-v2.5.0/Kashif-2.5.0-arm64.dmg" download aria-label="Download macOS · Apple silicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10.4M7.6 10.6 12 15l4.4-4.4M5 19h14"/></svg></a>
           </li>
           <li class="dl-row">
-            <div class="dl-info"><b>macOS · Intel</b><span>dmg · Intel machines</span><code class="dl-file">Kashif-2.5.0-x64.dmg</code></div>
-            <span class="dl-soon">On the way</span>
+            <div class="dl-info"><b>macOS · Intel</b><span>dmg · Intel machines</span><code class="dl-file">Kashif-2.5.0-x64.dmg</code><p class="dl-meta"><span class="dl-size" dir="ltr">98.3 MB</span><span class="dl-sha" dir="ltr">sha256 <code>51adf787f53d0904ae991e822c8c5547c0c499ad57e916315a0c47987d15e325</code></span></p></div>
+            <a class="dl-btn" href="https://github.com/amrhamdy3/kashif-releases/releases/download/kashif-v2.5.0/Kashif-2.5.0-x64.dmg" download aria-label="Download macOS · Intel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10.4M7.6 10.6 12 15l4.4-4.4M5 19h14"/></svg></a>
           </li>
         </ul>
         <div class="dl-install"><h3>How to install</h3><ul>
@@ -88,7 +104,7 @@
         </header>
         <ul class="dl-rows">
           <li class="dl-row">
-            <div class="dl-info"><b>Windows · x64</b><span>exe · Windows 10 and 11</span><code class="dl-file">Kashif.Setup.2.5.0.exe</code><p class="dl-meta"><span class="dl-size" dir="ltr">77.6 MB</span><span class="dl-sha" dir="ltr">sha256 <code>0ee315acd35c41740629c6474a83a8ac045adccba80ad1c5704e2ae0ed930ae0</code></span></p></div>
+            <div class="dl-info"><b>Windows · x64</b><span>exe · Windows 10 and 11</span><code class="dl-file">Kashif.Setup.2.5.0.exe</code><p class="dl-meta"><span class="dl-size" dir="ltr">77.6 MB</span><span class="dl-sha" dir="ltr">sha256 <code>96014a0f5406ad771a2cf533be2183709b29c6255868a8c1ac1b924522f2ed3f</code></span></p></div>
             <a class="dl-btn" href="https://github.com/amrhamdy3/kashif-releases/releases/download/kashif-v2.5.0/Kashif.Setup.2.5.0.exe" download aria-label="Download Windows · x64"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10.4M7.6 10.6 12 15l4.4-4.4M5 19h14"/></svg></a>
           </li>
         </ul>
@@ -104,7 +120,7 @@
         </header>
         <ul class="dl-rows">
           <li class="dl-row">
-            <div class="dl-info"><b>Linux · AppImage, x64</b><span>AppImage · any distribution</span><code class="dl-file">Kashif-2.5.0.AppImage</code><p class="dl-meta"><span class="dl-size" dir="ltr">103 MB</span><span class="dl-sha" dir="ltr">sha256 <code>7470525567cea5c456103f84be58d29f1e298b40f7bbb733d23e846b4e859d87</code></span></p></div>
+            <div class="dl-info"><b>Linux · AppImage, x64</b><span>AppImage · any distribution</span><code class="dl-file">Kashif-2.5.0.AppImage</code><p class="dl-meta"><span class="dl-size" dir="ltr">103 MB</span><span class="dl-sha" dir="ltr">sha256 <code>0334285af663e452af441fe3f41cc11531c42c2b734bfe0e00b44123a78090d2</code></span></p></div>
             <a class="dl-btn" href="https://github.com/amrhamdy3/kashif-releases/releases/download/kashif-v2.5.0/Kashif-2.5.0.AppImage" download aria-label="Download Linux · AppImage, x64"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10.4M7.6 10.6 12 15l4.4-4.4M5 19h14"/></svg></a>
           </li>
           <li class="dl-row">
@@ -125,7 +141,7 @@
         </header>
         <ul class="dl-rows">
           <li class="dl-row">
-            <div class="dl-info"><b>Debian and Ubuntu · x64</b><span>deb</span><code class="dl-file">kashif-desktop_2.5.0_amd64.deb</code><p class="dl-meta"><span class="dl-size" dir="ltr">71.7 MB</span><span class="dl-sha" dir="ltr">sha256 <code>c883ba563650d3ed1802829e3b23d1437bad480031863dfe56f8674dc06db37c</code></span></p></div>
+            <div class="dl-info"><b>Debian and Ubuntu · x64</b><span>deb</span><code class="dl-file">kashif-desktop_2.5.0_amd64.deb</code><p class="dl-meta"><span class="dl-size" dir="ltr">71.7 MB</span><span class="dl-sha" dir="ltr">sha256 <code>59066be08e7d9b3ecd4722130772f1e495dbe70c90c25f49962059719c3d80c1</code></span></p></div>
             <a class="dl-btn" href="https://github.com/amrhamdy3/kashif-releases/releases/download/kashif-v2.5.0/kashif-desktop_2.5.0_amd64.deb" download aria-label="Download Debian and Ubuntu · x64"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10.4M7.6 10.6 12 15l4.4-4.4M5 19h14"/></svg></a>
           </li>
           <li class="dl-row">
@@ -143,11 +159,11 @@
     <div class="dl-foot">
       <div class="dl-foot-col">
         <h3>Build status</h3>
-        <p>Three builds are ready to download now: Windows x64, and Linux x64 (AppImage and deb). The macOS and Linux Arm rows are still on the way, and no download button ever points at a file that doesn't exist. If you would rather not install anything, the app runs in the browser.</p>
+        <p>Five builds are ready to download now: Android, macOS (Apple silicon and Intel), Windows x64, and Linux x64 (AppImage and deb). Only the Linux Arm rows are still on the way, and no download button ever points at a file that doesn't exist. If you would rather not install anything, the app runs in the browser.</p>
       </div>
       <div class="dl-foot-col">
         <h3>Verifying the file</h3>
-        <p>Each download shows the file's SHA-256 under the button. The same digests are in SHA256SUMS.txt on the release page: compare before installing.</p>
+        <p>Each download shows the file's SHA-256 under the button, and that printed digest is the reference: compare it before installing. The Windows and Linux x64 digests are also in SHA256SUMS.txt on the release page, but the two macOS builds are not listed in that file, so use the digest on this page for those. One small note: inside that file the Windows build is labelled with spaces (Kashif Setup 2.5.0.exe) instead of dots, and it is the same file.</p>
       </div>
     </div>
     <p class="hint-row"><a href="../../">Back to the home page</a></p>
@@ -167,7 +183,7 @@
       <a href="../../#chains">Chains</a>
       <a href="../../#faq">FAQ</a>
     </nav>
-    <p class="foot-meta">Kashif is not a wallet, and never asks you for a key.<span class="dot">·</span>App version 2.5.0<span class="dot">·</span>kashif-site.pages.dev</p>
+    <p class="foot-meta">Kashif is not a wallet, and never asks you for a key.<span class="dot">·</span>App version 2.5.0<span class="dot">·</span>kashif-site-ujs.pages.dev</p>
   </div>
 </footer>
 <script src="../../site.js?v=520922a2" defer></script>
