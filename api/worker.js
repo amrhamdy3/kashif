@@ -1659,6 +1659,7 @@ export default {
       if (watchMatch) {
         const id = watchMatch[1];
         const token = url.searchParams.get('token') || '';
+        if (!token) throw new HttpError(401, 'missing_token', 'pass ?token=; the watch token is the only key to this watch');
         if (request.method === 'DELETE') {
           const removed = await safeWatch(() => deleteWatch(env, id, token));
           if (!removed) throw new HttpError(404, 'watch_not_found', 'no watch with that id and token');
@@ -1674,6 +1675,7 @@ export default {
       const reportMatch = path.match(/^\/v1\/watch\/([A-Za-z0-9_]+)\/report$/);
       if (reportMatch) {
         const token = url.searchParams.get('token') || '';
+        if (!token) throw new HttpError(401, 'missing_token', 'pass ?token=; the watch token is the only key to this watch');
         const record = await safeWatch(() => getWatch(env, reportMatch[1], token));
         if (!record) throw new HttpError(404, 'watch_not_found', 'no watch with that id and token');
         const lang = (url.searchParams.get('lang') || 'ar').toLowerCase() === 'en' ? 'en' : 'ar';
@@ -1694,7 +1696,7 @@ export default {
       if (err instanceof HttpError) {
         return json({ ok: false, error: { code: err.code, message: err.message, ...(err.extra || {}) } }, err.status, cors);
       }
-      return json({ ok: false, error: { code: 'internal_error', message: err?.message || 'unexpected error' } }, 500, cors);
+      return json({ ok: false, error: { code: 'internal_error', message: 'unexpected error' } }, 500, cors);
     }
   },
 };
@@ -1730,4 +1732,4 @@ async function handleWallet(address, url, cors, env = {}) {
   const body = await inspectWallet(address, chains, limit, wantUsd, env, url.searchParams.get('debug') === '1');
   cacheSet(key, body, 20_000);
   return json(body, 200, { ...cors, 'cache-control': 'public, max-age=20', 'x-cache': 'miss' });
-        }
+}
