@@ -363,19 +363,31 @@ CLOSE = """
 
 DL_INTRO = {
     "eyebrow": "Download",
-    "title": "Kashif for the desktop",
-    "lead": "The same app in its own shell for each system. No extra permissions: it reads a public address, exactly like the browser does.",
+    "title": "Kashif on your device",
+    "lead": "The same app in its own shell for each system: desktop or Android. No extra permissions: it reads a public address, exactly like the browser does.",
     "note": "The app already runs in the browser on any device with no download at all. What follows is for a desktop icon.",
 }
 
 DL_GROUPS = [
     {
+        "icon": "android",
+        "title": "Android",
+        "meta": "apk · installs straight onto the phone",
+        "rows": [
+            {"name": "Android · APK", "detail": "apk · debug build", "file": "kashif-2.5.0-debug.apk", "status": "live", "size": "4.28 MB", "sha": "a4e02cf8363c55f2b3573c4837efac32b57ef62b8865089a28c6f5ce5bc99028", "url": "https://kashif-cqk.pages.dev/download/kashif-2.5.0-debug.apk"},
+        ],
+        "install": [
+            "This build is debug-signed, so Android will ask you to allow installing from an unknown source: allow it once and carry on.",
+            "The app already runs in the browser with no download at all, so if you would rather not install anything, open it there.",
+        ],
+    },
+    {
         "icon": "apple",
         "title": "macOS",
         "meta": "dmg · not signed by Apple, so first launch takes one extra step",
         "rows": [
-            {"name": "macOS · Apple silicon", "detail": "dmg · M1 and later", "file": "Kashif-2.5.0-arm64.dmg", "status": "soon"},
-            {"name": "macOS · Intel", "detail": "dmg · Intel machines", "file": "Kashif-2.5.0-x64.dmg", "status": "soon"},
+            {"name": "macOS · Apple silicon", "detail": "dmg · M1 and later", "file": "Kashif-2.5.0-arm64.dmg", "status": "live", "size": "93.9 MB", "sha": "2266764a8f0f4b2b3f61abd51f56d72958674375b6f2530f390e43946119b528"},
+            {"name": "macOS · Intel", "detail": "dmg · Intel machines", "file": "Kashif-2.5.0-x64.dmg", "status": "live", "size": "98.3 MB", "sha": "51adf787f53d0904ae991e822c8c5547c0c499ad57e916315a0c47987d15e325"},
         ],
         "install": [
             "Open the dmg and drag Kashif into Applications.",
@@ -387,7 +399,7 @@ DL_GROUPS = [
         "title": "Windows",
         "meta": "exe · Windows 10 and 11, x64",
         "rows": [
-            {"name": "Windows · x64", "detail": "exe · Windows 10 and 11", "file": "Kashif.Setup.2.5.0.exe", "status": "live", "size": "77.6 MB", "sha": "0ee315acd35c41740629c6474a83a8ac045adccba80ad1c5704e2ae0ed930ae0"},
+            {"name": "Windows · x64", "detail": "exe · Windows 10 and 11", "file": "Kashif.Setup.2.5.0.exe", "status": "live", "size": "77.6 MB", "sha": "96014a0f5406ad771a2cf533be2183709b29c6255868a8c1ac1b924522f2ed3f"},
         ],
         "install": [
             "Run the installer. It installs for your user and needs no administrator rights.",
@@ -399,7 +411,7 @@ DL_GROUPS = [
         "title": "Linux · AppImage",
         "meta": "AppImage · any distribution, nothing to install",
         "rows": [
-            {"name": "Linux · AppImage, x64", "detail": "AppImage · any distribution", "file": "Kashif-2.5.0.AppImage", "status": "live", "size": "103 MB", "sha": "7470525567cea5c456103f84be58d29f1e298b40f7bbb733d23e846b4e859d87"},
+            {"name": "Linux · AppImage, x64", "detail": "AppImage · any distribution", "file": "Kashif-2.5.0.AppImage", "status": "live", "size": "103 MB", "sha": "0334285af663e452af441fe3f41cc11531c42c2b734bfe0e00b44123a78090d2"},
             {"name": "Linux · AppImage, Arm", "detail": "AppImage · any distribution", "file": "Kashif-2.5.0-arm64.AppImage", "status": "soon"},
         ],
         "install": [
@@ -413,7 +425,7 @@ DL_GROUPS = [
         "title": "Linux · deb",
         "meta": "deb · Debian and Ubuntu",
         "rows": [
-            {"name": "Debian and Ubuntu · x64", "detail": "deb", "file": "kashif-desktop_2.5.0_amd64.deb", "status": "live", "size": "71.7 MB", "sha": "c883ba563650d3ed1802829e3b23d1437bad480031863dfe56f8674dc06db37c"},
+            {"name": "Debian and Ubuntu · x64", "detail": "deb", "file": "kashif-desktop_2.5.0_amd64.deb", "status": "live", "size": "71.7 MB", "sha": "59066be08e7d9b3ecd4722130772f1e495dbe70c90c25f49962059719c3d80c1"},
             {"name": "Debian and Ubuntu · Arm", "detail": "deb", "file": "kashif_2.5.0_arm64.deb", "status": "soon"},
         ],
         "install": [
@@ -426,8 +438,8 @@ DL_GROUPS = [
 
 DL_FOOT = {
     "status_title": "Build status",
-    "status_body": "Three builds are ready to download now: Windows x64, and Linux x64 (AppImage and deb). The macOS and Linux Arm rows are still on the way, and no download button ever points at a file that doesn't exist. If you would rather not install anything, the app runs in the browser.",
+    "status_body": "Five builds are ready to download now: Android, macOS (Apple silicon and Intel), Windows x64, and Linux x64 (AppImage and deb). Only the Linux Arm rows are still on the way, and no download button ever points at a file that doesn't exist. If you would rather not install anything, the app runs in the browser.",
     "versions_title": "Verifying the file",
-    "versions_body": "Each download shows the file's SHA-256 under the button. The same digests are in SHA256SUMS.txt on the release page: compare before installing.",
+    "versions_body": "Each download shows the file's SHA-256 under the button, and that printed digest is the reference: compare it before installing. The Windows and Linux x64 digests are also in SHA256SUMS.txt on the release page, but the two macOS builds are not listed in that file, so use the digest on this page for those. One small note: inside that file the Windows build is labelled with spaces (Kashif Setup 2.5.0.exe) instead of dots, and it is the same file.",
     "back": "Back to the home page",
 }
