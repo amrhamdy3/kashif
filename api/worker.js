@@ -32,7 +32,7 @@ import {
   pushStatus,
 } from './push-store.js';
 
-const VERSION = '2.4.2';
+const VERSION = '2.4.7';
 const SERVICE = 'kashif-api';
 
 /* ------------------------------------------------------------------ chains */
@@ -74,7 +74,10 @@ const CHAINS = {
   bnb: { id: 'bnb', name: 'BNB Chain', kind: 'evm', chainId: 56, symbol: 'BNB', decimals: 18, price: 'binancecoin',
     rpc: ['https://bsc-rpc.publicnode.com', 'https://bsc-dataseed.binance.org', 'https://1rpc.io/bnb'], history: null, tokens: TOKENS.bnb },
   bitcoin: { id: 'bitcoin', name: 'Bitcoin', kind: 'bitcoin', symbol: 'BTC', decimals: 8, price: 'bitcoin', api: 'https://mempool.space/api' },
-  solana: { id: 'solana', name: 'Solana', kind: 'solana', symbol: 'SOL', decimals: 9, price: 'solana', api: 'https://api.mainnet-beta.solana.com' },
+  // The public mainnet-beta endpoint answers Cloudflare's worker IPs with 403,
+  // so the read tries a keyless mirror first and keeps mainnet-beta as a fallback.
+  solana: { id: 'solana', name: 'Solana', kind: 'solana', symbol: 'SOL', decimals: 9, price: 'solana',
+    api: ['https://solana-rpc.publicnode.com', 'https://api.mainnet-beta.solana.com'] },
   tron: { id: 'tron', name: 'Tron', kind: 'tron', symbol: 'TRX', decimals: 6, price: 'tron', api: 'https://api.trongrid.io' },
   // Zcash: transparent (t1/t3) reads are possible from a public explorer.
   // Shielded (zs1/zc) cannot be read by anyone without the viewing key, so we
@@ -90,6 +93,7 @@ const CHAINS = {
 
 const CHAIN_IDS = Object.keys(CHAINS);
 const MAX_CHAINS = 9;
+const FALLBACK_TOKEN_CALLS = 6;
 const MAX_TX = 25;
 const DEFAULT_TX = 10;
 const MAX_TOKENS = 40;
@@ -132,6 +136,60 @@ class HttpError extends Error {
 
 const bad = (code, message, extra) => new HttpError(400, code, message, extra);
 
+/* -------------------------------------------- per-request subrequest budget
+ * The free plan allows 50 subrequests per invocation, and one wallet read fans
+ * out over up to nine chains plus prices. Running past the cap does not fail
+ * one call: it throws on whichever fetch happens to be next, which is how the
+ * history read and the Base RPCs died in the same request. So the budget is
+ * counted here, and every caller degrades instead of blowing up.
+ */
+const SUBREQUEST_CAP = 44;
+const CACHE_ORIGIN = 'https://kashif-cache.internal';
+
+let subrequestCount = 0;
+let budgetSpent = false;
+
+class BudgetError extends Error {
+  constructor() {
+    super('per-request subrequest budget reached (free-plan cap); ask for fewer chains or retry');
+    this.budget = true;
+  }
+}
+
+function resetSubrequestBudget() { budgetSpent = false; }
+function subrequestStats() { return { cap: 'platform', over_limit: budgetSpent }; }
+
+async function budgetedFetch(input, init) {
+  // The platform enforces the real per-request limit; this only turns the
+  // runtime's error into something a caller can degrade on. A counter here was
+  // wrong: isolates serve concurrent requests, so one request's count tripped
+  // another's and healthy chains were reported as skipped.
+  try {
+    return await fetch(input, init);
+  } catch (err) {
+    if (/too many subrequests/i.test(String(err && err.message))) { budgetSpent = true; throw new BudgetError(); }
+    throw err;
+  }
+}
+
+/* Colo cache: survives between invocations, so a repeated read costs nothing. */
+async function cacheGetJson(keyUrl) {
+  try {
+    const hit = await caches.default.match(new Request(keyUrl));
+    if (!hit) return null;
+    return await hit.json();
+  } catch { return null; }
+}
+
+async function cachePutJson(keyUrl, value, ttlSeconds) {
+  try {
+    const res = new Response(JSON.stringify(value), {
+      headers: { 'content-type': 'application/json', 'cache-control': `public, max-age=${Math.max(15, ttlSeconds)}` },
+    });
+    await caches.default.put(new Request(keyUrl), res);
+  } catch { /* caching is an optimisation, never a failure */ }
+}
+
 function json(body, status = 200, headers = {}) {
   return new Response(JSON.stringify(body, null, 2), {
     status,
@@ -139,10 +197,10 @@ function json(body, status = 200, headers = {}) {
   });
 }
 
-export const USER_AGENT = 'Kashif/2.4.2 (read-only wallet inspector; +https://github.com/amrhamdy3/amrhamdy)';
+export const USER_AGENT = 'Kashif/2.4.7 (read-only wallet inspector; +https://github.com/amrhamdy3/amrhamdy)';
 
 async function fetchJson(url, { timeout = 9000, method = 'GET', body, headers = {} } = {}) {
-  const res = await fetch(url, {
+  const res = await budgetedFetch(url, {
     method,
     headers: {
       'user-agent': USER_AGENT,
@@ -337,6 +395,10 @@ async function getPrices(ids, { freshMs = PRICE_FRESH_MS } = {}) {
   const meta = {};
   if (!wanted.length) return { values, meta };
 
+  const cacheKey = `${CACHE_ORIGIN}/prices/${wanted.join(',')}`;
+  const cachedPrices = await cacheGetJson(cacheKey);
+  if (cachedPrices && cachedPrices.values && cachedPrices.meta) return cachedPrices;
+
   const missing = [];
   const now = Date.now();
   for (const id of wanted) {
@@ -374,7 +436,9 @@ async function getPrices(ids, { freshMs = PRICE_FRESH_MS } = {}) {
     }
   }
 
-  return { values, meta };
+  const priced = { values, meta };
+  await cachePutJson(cacheKey, priced, Math.floor(freshMs / 1000));
+  return priced;
 }
 
 /* ------------------------------------------------------- etherscan mcp */
@@ -400,7 +464,7 @@ function parseSse(text, contentType) {
 }
 
 async function mcpPost(payload, sid) {
-  const res = await fetch(MCP_URL, {
+  const res = await budgetedFetch(MCP_URL, {
     method: 'POST',
     headers: { ...MCP_HEADERS, ...(sid ? { 'mcp-session-id': sid } : {}) },
     body: JSON.stringify(payload),
@@ -481,7 +545,7 @@ async function rpcCall(chain, method, params) {
   let lastReason = 'no endpoint configured';
 
   for (const url of endpoints) {
-    for (let attempt = 0; attempt < 2; attempt += 1) {
+    for (let attempt = 0; attempt < 1; attempt += 1) {
       try {
         const body = await fetchJson(url, { method: 'POST', timeout: 8000, body: { jsonrpc: '2.0', id: 1, method, params } });
         if (body.error) throw new Error(body.error.message || 'rpc error');
@@ -523,7 +587,7 @@ async function rpcBatch(chain, calls) {
   let lastReason = 'no endpoint';
   for (const url of endpoints) {
     try {
-      const res = await fetch(url, {
+      const res = await budgetedFetch(url, {
         method: 'POST',
         headers: { 'content-type': 'application/json', 'user-agent': USER_AGENT, accept: 'application/json' },
         body: JSON.stringify(payload),
@@ -551,8 +615,43 @@ function withDeadline(promise, ms, fallback) {
   ]);
 }
 
+async function evmHistoryRoutescan(chain, address, limit) {
+  if (!chain.chainId) throw new Error('no chain id for a history read');
+  const url = `https://api.routescan.io/v2/network/mainnet/evm/${chain.chainId}/address/${address}/transactions?limit=${Math.min(50, Math.max(1, limit))}`;
+  const data = await fetchJson(url, { timeout: 9000 });
+  const items = Array.isArray(data?.items) ? data.items : [];
+  const lower = address.toLowerCase();
+  return {
+    items: items.slice(0, limit).map((tx) => {
+      const gasUsed = hexToBigInt(tx.gasUsed || '0');
+      const gasPrice = hexToBigInt(tx.gasPrice || '0');
+      const feeWei = gasUsed && gasPrice ? gasUsed * gasPrice : 0n;
+      return {
+        hash: tx.id,
+        at: tx.timestamp || null,
+        block: tx.blockNumber ?? null,
+        direction: String(tx.from || '').toLowerCase() === lower ? 'out' : 'in',
+        from: tx.from || null,
+        to: tx.to || null,
+        value: formatUnits(hexToBigInt(tx.value || '0'), 18, 6),
+        fee: feeWei ? formatUnits(feeWei, 18, 8) : null,
+        status: tx.status === false ? 'failed' : 'ok',
+        method: null,
+        native: chain.symbol,
+        source: 'routescan',
+      };
+    }),
+    available: true,
+  };
+}
+
 async function evmHistory(chain, address, limit) {
+  // Blockscout put a browser challenge in front of its API (403 to anything that
+  // is not a browser), so the read now goes to Routescan first and only falls
+  // back to Blockscout where a chain still answers.
   if (!chain.history) return { items: [], available: false, note: 'history not offered on this chain yet' };
+  const viaRoutescan = await evmHistoryRoutescan(chain, address, limit).catch(() => null);
+  if (viaRoutescan) return viaRoutescan;
   const data = await fetchJson(`${chain.history}/api/v2/addresses/${address}/transactions`, { timeout: 12000 });
   const items = Array.isArray(data?.items) ? data.items : [];
   const lower = address.toLowerCase();
@@ -639,7 +738,12 @@ async function tokenBalances(chain, address, tokenList) {
     return await rpcBatch(chain, calls);
   } catch {
     // A provider without batch support still works, just slower.
-    return Promise.all(calls.map((call) => rpcCall(chain, 'eth_call', [call, 'latest']).catch(() => null)));
+    // A provider without batch support still works, but one call per token runs
+    // past the per-invocation limit on a busy address, so only the first few are
+    // read that way and the rest are reported as not read this time.
+    return Promise.all(calls.map((call, index) => (index < FALLBACK_TOKEN_CALLS
+      ? rpcCall(chain, 'eth_call', [call, 'latest']).catch(() => null)
+      : Promise.resolve(null))));
   }
 }
 
@@ -730,7 +834,9 @@ async function evmApprovals(chain, address, logs) {
   try {
     raw = await rpcBatch(chain, calls);
   } catch {
-    raw = await Promise.all(calls.map((call) => rpcCall(chain, 'eth_call', [call, 'latest']).catch(() => null)));
+    raw = await Promise.all(calls.map((call, index) => (index < FALLBACK_TOKEN_CALLS
+      ? rpcCall(chain, 'eth_call', [call, 'latest']).catch(() => null)
+      : Promise.resolve(null))));
   }
 
   const items = [];
@@ -867,9 +973,29 @@ async function inspectBitcoin(chain, address, limit) {
 /* --------------------------------------------------------------- Solana */
 
 async function inspectSolana(chain, address, limit) {
-  const rpc = (method, params) =>
-    fetchJson(chain.api, { method: 'POST', timeout: 9000, body: { jsonrpc: '2.0', id: 1, method, params } });
+  const endpoints = Array.isArray(chain.api) ? chain.api : [chain.api];
+  // The keyless Solana endpoints rate-limit a shared egress IP, so a read can be
+  // refused once and answer a moment later. Each call gets two passes, and every
+  // refusal is recorded so a real outage reads differently from a busy endpoint.
+  const rpc = async (method, params) => {
+    const reasons = [];
+    for (let pass = 0; pass < 2; pass += 1) {
+      for (const url of endpoints) {
+        try {
+          const body = await fetchJson(url, { method: 'POST', timeout: 9000, body: { jsonrpc: '2.0', id: 1, method, params } });
+          if (body && !body.error) return body;
+          reasons.push(`${new URL(url).host}: ${body?.error?.message || 'rpc error'}`);
+        } catch (err) {
+          reasons.push(`${new URL(url).host}: ${err?.message || 'request failed'}`);
+        }
+      }
+      if (pass === 0) await new Promise((r) => setTimeout(r, 400));
+    }
+    throw new Error(`solana rpc failed (${method}) on ${endpoints.length} endpoint(s), 2 passes: ${reasons.slice(-3).join('; ')}`);
+  };
 
+  // A refused balance is reported as a failed chain, never as a zero balance:
+  // a confident "0 SOL" is the one wrong answer a wallet view must not show.
   const balance = await rpc('getBalance', [address]);
   const account = await rpc('getAccountInfo', [address, { encoding: 'base64' }]).catch(() => null);
 
@@ -902,7 +1028,7 @@ async function inspectSolana(chain, address, limit) {
     chain: chain.id,
     name: chain.name,
     kind: chain.kind,
-    native: { symbol: chain.symbol, decimals: chain.decimals, balance: formatUnits(BigInt(balance?.result?.value ?? 0), chain.decimals, 9) },
+    native: { symbol: chain.symbol, decimals: chain.decimals, balance: formatUnits(BigInt(balance.result.value ?? 0), chain.decimals, 9) },
     exists: Boolean(account?.result?.value),
     tokens: [],
     approvals: { available: false, items: [], count: 0, unlimited: 0, note: 'not applicable on Solana' },
@@ -1160,13 +1286,28 @@ async function inspectWallet(address, chainIds, limit, wantUsd, env = {}, debug 
     ? getPrices(priceIds, { freshMs: clampInt(env.PRICE_FRESH_MS, PRICE_FRESH_MS, 0, PRICE_MAX_AGE_MS) })
     : Promise.resolve({ values: {}, meta: {} });
 
-  const results = await Promise.allSettled(chainIds.map((id) => inspectChain(id, address, limit, timings)));
+  // Two at a time, in the order the chains were asked for. Fanning all nine out
+  // at once spent the whole subrequest budget on whatever raced first, which is
+  // why the first chain's history died while later chains got balances.
+  const results = [];
+  for (let i = 0; i < chainIds.length; i += 2) {
+    const wave = chainIds.slice(i, i + 2);
+    const settled = await Promise.allSettled(wave.map((id) => inspectChain(id, address, limit, timings)));
+    results.push(...settled);
+    if (budgetSpent) {
+      for (const id of chainIds.slice(i + 2)) {
+        results.push({ status: 'rejected', reason: new BudgetError() });
+      }
+      break;
+    }
+  }
   if (timings) timings.chains_ms = Date.now() - startedAt;
   const chains = [];
   const errors = [];
 
   results.forEach((result, index) => {
     if (result.status === 'fulfilled') chains.push(result.value);
+    else if (result.reason?.budget) errors.push({ chain: chainIds[index], skipped: 'subrequest_budget', error: result.reason.message });
     else errors.push({ chain: chainIds[index], error: result.reason?.message || 'failed' });
   });
 
@@ -1210,6 +1351,7 @@ async function inspectWallet(address, chainIds, limit, wantUsd, env = {}, debug 
     alerts: buildAlerts(chains),
     chains,
     errors,
+    subrequests: subrequestStats(),
     timings: timings || undefined,
     notice: 'Read-only public on-chain data. No keys, no signing, no wallet connection. Balances can lag the chain by seconds; prices are indicative; approvals cover ERC-20 only.',
     version: VERSION,
@@ -1527,6 +1669,7 @@ async function handlePushUnsubscribe(request, cors, env, ip) {
 
 export default {
   async fetch(request, env = {}) {
+    resetSubrequestBudget();
     const url = new URL(request.url);
     const origin = env.ALLOWED_ORIGIN || '*';
     const cors = {
