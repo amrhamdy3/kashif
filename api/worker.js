@@ -32,8 +32,14 @@ import {
   pushStatus,
 } from './push-store.js';
 
-const VERSION = '2.4.7';
+const VERSION = '2.4.8';
 const SERVICE = 'kashif-api';
+
+/**
+ * Etherscan V2 key, copied from env.ETHERSCAN_API_KEY at the start of every
+ * request. Empty means the keyless readers below are all there is.
+ */
+let etherscanApiKey = '';
 
 /* ------------------------------------------------------------------ chains */
 
@@ -504,6 +510,10 @@ async function mcpCall(tool, args, { retryOnEmpty = true } = {}) {
       const text = body?.result?.content?.[0]?.text;
       if (!text) throw new Error('mcp: empty result');
       const parsed = JSON.parse(text);
+      // The proxy answers HTTP 200 with {ok:false} when its own rate limit is
+      // hit. Without this, a throttled read looked like "no transactions" and
+      // the app printed a confident zero.
+      if (parsed?.ok === false) throw new Error(String(parsed?.error || 'mcp error'));
       if (parsed?.status === '0' && /No (transactions|records|logs) found/i.test(String(parsed?.message || parsed?.result || ''))) {
         return { ok: true, rows: [] };
       }
@@ -645,13 +655,90 @@ async function evmHistoryRoutescan(chain, address, limit) {
   };
 }
 
+/** One Etherscan txlist row, in the shape the app already renders. */
+function etherscanTx(tx, address, chain, source) {
+  const lower = address.toLowerCase();
+  const feeWei = BigInt(String(tx.gasUsed || '0')) * BigInt(String(tx.gasPrice || '0'));
+  return {
+    hash: tx.hash,
+    at: tx.timeStamp ? new Date(Number(tx.timeStamp) * 1000).toISOString() : null,
+    block: tx.blockNumber ? Number(tx.blockNumber) : null,
+    direction: String(tx.from || '').toLowerCase() === lower ? 'out' : 'in',
+    from: tx.from || null,
+    to: tx.to || null,
+    value: formatUnits(BigInt(String(tx.value || '0')), 18, 6),
+    fee: feeWei ? formatUnits(feeWei, 18, 8) : null,
+    status: String(tx.isError) === '1' || String(tx.txreceipt_status) === '0' ? 'failed' : 'ok',
+    method: tx.functionName ? String(tx.functionName).split('(')[0] : null,
+    native: chain.symbol,
+    source,
+  };
+}
+
+/**
+ * Etherscan V2 over REST, with the account's free key. One key covers every
+ * chain Etherscan's free plan lists (Ethereum, Arbitrum and Polygon today); a
+ * chain outside the plan answers NOTOK and the caller moves on.
+ */
+async function evmHistoryEtherscan(chain, address, limit) {
+  if (!chain.chainId) throw new Error('no chain id for a history read');
+  const url = `https://api.etherscan.io/v2/api?chainid=${chain.chainId}&module=account&action=txlist`
+    + `&address=${encodeURIComponent(address)}&page=1&offset=${Math.min(50, Math.max(1, limit))}&sort=desc`
+    + `&apikey=${encodeURIComponent(etherscanApiKey)}`;
+  const data = await fetchJson(url, { timeout: 12000 });
+  if (String(data?.status) === '0') {
+    const message = `${data?.message || ''} ${typeof data?.result === 'string' ? data.result : ''}`.trim();
+    // An address with no native transfers is an empty list, not a failure.
+    if (/no transactions found/i.test(message)) return { items: [], available: true };
+    throw new Error(message || 'etherscan status 0');
+  }
+  const rows = Array.isArray(data?.result) ? data.result : [];
+  return { items: rows.slice(0, limit).map((tx) => etherscanTx(tx, address, chain, 'etherscan')), available: true };
+}
+
+/**
+ * The same txlist through Etherscan's keyless MCP endpoint, which answers for
+ * every EVM chain we list, including the ones the free REST plan leaves out. The
+ * endpoint is shared and rate limited, so it is the second reader, not the first.
+ */
+async function evmHistoryMcp(chain, address, limit) {
+  if (!chain.chainId) throw new Error('no chain id for a history read');
+  const result = await mcpCall('get_transactions', {
+    address,
+    chainid: String(chain.chainId),
+    page: 1,
+    offset: Math.min(50, Math.max(1, limit)),
+    sort: 'desc',
+  });
+  if (!result.ok) throw new Error(result.error || 'etherscan mcp unavailable');
+  return { items: (result.rows || []).slice(0, limit).map((tx) => etherscanTx(tx, address, chain, 'etherscan-mcp')), available: true };
+}
+
 async function evmHistory(chain, address, limit) {
-  // Blockscout put a browser challenge in front of its API (403 to anything that
-  // is not a browser), so the read now goes to Routescan first and only falls
-  // back to Blockscout where a chain still answers.
-  if (!chain.history) return { items: [], available: false, note: 'history not offered on this chain yet' };
-  const viaRoutescan = await evmHistoryRoutescan(chain, address, limit).catch(() => null);
-  if (viaRoutescan) return viaRoutescan;
+  // Etherscan answers for every EVM chain we list: the keyed REST API where the
+  // free plan covers the chain, the keyless MCP everywhere else. The keyless
+  // explorers stay as a last resort, since Blockscout put a browser challenge in
+  // front of its API (403 to anything that is not a browser) and Routescan's free
+  // tier now answers Ethereum mainnet only.
+  const readers = [];
+  if (etherscanApiKey) readers.push(() => evmHistoryEtherscan(chain, address, limit));
+  readers.push(() => evmHistoryMcp(chain, address, limit));
+  if (chain.history) {
+    readers.push(() => evmHistoryRoutescan(chain, address, limit));
+    readers.push(() => evmHistoryBlockscout(chain, address, limit));
+  }
+  let lastError = null;
+  for (const read of readers) {
+    try {
+      return await read();
+    } catch (err) {
+      lastError = err;
+    }
+  }
+  return { items: [], available: false, note: `history source unavailable (${lastError?.message || 'no source'})` };
+}
+
+async function evmHistoryBlockscout(chain, address, limit) {
   const data = await fetchJson(`${chain.history}/api/v2/addresses/${address}/transactions`, { timeout: 12000 });
   const items = Array.isArray(data?.items) ? data.items : [];
   const lower = address.toLowerCase();
@@ -1578,6 +1665,7 @@ async function handleCreateWatch(request, cors, env, ip) {
 /** Cron entry point: Cloudflare calls this on the schedule in wrangler.toml. */
 /** Cron entry point: Cloudflare calls this on the schedule in wrangler.toml. */
 export async function scheduled(event, env, ctx) {
+  etherscanApiKey = String(env.ETHERSCAN_API_KEY || '');
   // One push budget for the whole run: the crypto has to fit in the free plan's
   // CPU per invocation, however many watches alert at once.
   const pushBudget = { remaining: PUSH_LIMITS.maxPerRun };
@@ -1672,6 +1760,7 @@ export default {
     resetSubrequestBudget();
     const url = new URL(request.url);
     const origin = env.ALLOWED_ORIGIN || '*';
+    etherscanApiKey = String(env.ETHERSCAN_API_KEY || '');
     const cors = {
       'access-control-allow-origin': origin,
       'access-control-allow-headers': 'content-type, x-api-key',
@@ -1740,7 +1829,7 @@ export default {
               symbol: chain.symbol,
               chain_id: chain.chainId ?? null,
               address_type: ADDRESS_RULES[chain.kind].label,
-              history: Boolean(chain.history),
+              history: Boolean(chain.kind === 'evm' || chain.history),
               tokens: (chain.tokens || []).map((t) => t.symbol),
               approvals: chain.kind === 'evm',
               rpc_endpoints: (chain.rpc || []).length,
