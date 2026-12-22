@@ -1,0 +1,132 @@
+name: Android signed release (fixed)
+
+# Same build as android-release.yml, with the SDK setup step fixed.
+#
+# android-actions/setup-android@v3 asks sdkmanager for the "tools" package,
+# which the Android SDK no longer publishes, so the action dies with
+# "Failed to find package 'tools'" and every later step is skipped. v4 drops it
+# from the default package list, so this file pins the packages it actually
+# needs.
+#
+# Unlike android-release.yml this also builds the release APK next to the AAB,
+# and verifies both signatures in the job, so a green run means a signed
+# artifact rather than just a finished build.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: 'versionName, e.g. 2.5.0'
+        required: true
+        default: '2.5.0'
+      version_code:
+        description: 'versionCode, must increase on every Play upload'
+        required: true
+        default: '251'
+
+permissions:
+  contents: read
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
+
+      - name: Install the Capacitor toolchain
+        working-directory: packaging/capacitor
+        run: npm ci
+
+      - name: Copy the PWA into the native shell
+        working-directory: packaging/capacitor
+        run: npm run sync-web
+
+      - name: Sync the Android project
+        working-directory: packaging/capacitor
+        run: npx cap sync android
+
+      - name: Set the version for this build
+        working-directory: packaging/capacitor/android
+        run: |
+          set -euo pipefail
+          sed -i "s/versionCode [0-9]\+/versionCode ${{ inputs.version_code }}/" app/build.gradle
+          sed -i "s/versionName \"[^\"]*\"/versionName \"${{ inputs.version_name }}\"/" app/build.gradle
+          grep -n "versionCode\|versionName" app/build.gradle
+
+      - name: Write the keystore from secrets and show its certificate
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          if [ -z "${ANDROID_KEYSTORE_BASE64:-}" ]; then
+            echo "ANDROID_KEYSTORE_BASE64 is not set" >&2
+            exit 1
+          fi
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/kashif-upload.jks"
+          ls -l "$RUNNER_TEMP/kashif-upload.jks"
+          sha256sum "$RUNNER_TEMP/kashif-upload.jks"
+          keytool -list -v \
+            -keystore "$RUNNER_TEMP/kashif-upload.jks" \
+            -storepass "$ANDROID_KEYSTORE_PASSWORD" \
+            -alias "$ANDROID_KEY_ALIAS" | grep -E "Alias name|Owner|Valid|SHA256:" | head -8
+
+      - name: Build the release bundle and APK
+        working-directory: packaging/capacitor/android
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/kashif-upload.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          ./gradlew bundleRelease assembleRelease --no-daemon --stacktrace
+
+      - name: Check the outputs and verify both signatures
+        working-directory: packaging/capacitor/android
+        run: |
+          set -euo pipefail
+          aab=app/build/outputs/bundle/release/app-release.aab
+          apk=app/build/outputs/apk/release/app-release.apk
+          ls -l "$aab" "$apk"
+          sha256sum "$aab" "$apk"
+
+          sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          apksigner=$(find "$sdk_root/build-tools" -name apksigner -type f | sort | tail -1)
+          echo "apksigner: $apksigner"
+          "$apksigner" verify --verbose --print-certs "$apk"
+
+          echo "--- AAB signature ---"
+          jarsigner -verify "$aab" | tail -3
+          unzip -l "$aab" | grep -E "META-INF/(CERT|.*\.(RSA|SF))" | head -5
+
+          manifest=$(find app/build/intermediates -path '*release*' -name AndroidManifest.xml | grep -E 'merged_manifest' | head -1)
+          echo "manifest: $manifest"
+          grep -o 'targetSdkVersion="[0-9]*"' "$manifest" | head -1
+
+      - name: Remove the keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/kashif-upload.jks"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kashif-${{ inputs.version_name }}-signed
+          path: |
+            packaging/capacitor/android/app/build/outputs/bundle/release/app-release.aab
+            packaging/capacitor/android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
