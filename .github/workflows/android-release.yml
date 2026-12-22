@@ -11,6 +11,10 @@ name: Android release AAB
 #   ANDROID_KEY_PASSWORD        the key password
 #
 # Trigger: Actions, "Android release AAB", Run workflow.
+#
+# The SDK setup pins android-actions/setup-android@v4 with an explicit package
+# list: v3 asked sdkmanager for the "tools" package, which the Android SDK no
+# longer publishes, so it failed the job before any build step ran.
 
 on:
   workflow_dispatch:
@@ -42,7 +46,9 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
 
       - name: Install the Capacitor toolchain
         working-directory: packaging/capacitor
@@ -95,9 +101,22 @@ jobs:
           aab=app/build/outputs/bundle/release/app-release.aab
           test -f "$aab" || { echo "no bundle produced" >&2; exit 1; }
           ls -l "$aab"
-          target=$(grep -o 'targetSdkVersion="[0-9]*"' app/build/intermediates/merged_manifests/release/AndroidManifest.xml || true)
+          # The merged manifest path moves between AGP versions, so find it
+          # rather than assuming one.
+          manifest=$(find app/build/intermediates -path '*release*' -name AndroidManifest.xml | grep -E 'merged_manifest' | head -1)
+          test -n "$manifest" || { echo "no merged manifest found" >&2; exit 1; }
+          echo "manifest: $manifest"
+          target=$(grep -o 'targetSdkVersion="[0-9]*"' "$manifest" || true)
           echo "merged manifest: ${target:-not found}"
           case "$target" in *'"36"'*) echo "targetSdk 36 confirmed" ;; *) echo "targetSdk is not 36" >&2; exit 1 ;; esac
+
+          # The step is called "and is signed", so check that it is.
+          jarsigner -verify "$aab" | tail -3
+          if ! unzip -l "$aab" | grep -qE 'META-INF/.*\.(RSA|EC|DSA)$'; then
+            echo "no signature block in the bundle: it is not signed" >&2
+            exit 1
+          fi
+          unzip -l "$aab" | grep -E 'META-INF/.*\.(RSA|EC|DSA)$' | head -5
 
       - name: Remove the keystore
         if: always()
