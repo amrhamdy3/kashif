@@ -1,8 +1,8 @@
 name: Android release AAB
 
-# Builds a release-signed Android App Bundle targeting API 36, ready to upload
-# to Google Play. The keystore is never in the repo: it arrives base64-encoded
-# in a secret and is written to a temp file that the job deletes at the end.
+# Builds a release-signed Android App Bundle and APK targeting API 36. The AAB
+# is what Google Play wants; the APK is the same build as a single file, for
+# sideloading and for the GitHub releases mirror.
 #
 # Secrets required (Settings, Secrets and variables, Actions):
 #   ANDROID_KEYSTORE_BASE64     base64 of the upload keystore (.jks)
@@ -82,7 +82,7 @@ jobs:
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/kashif-upload.jks"
           ls -l "$RUNNER_TEMP/kashif-upload.jks"
 
-      - name: Build the release bundle
+      - name: Build the release bundle and APK
         working-directory: packaging/capacitor/android
         env:
           ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/kashif-upload.jks
@@ -92,15 +92,18 @@ jobs:
         run: |
           set -euo pipefail
           chmod +x gradlew
-          ./gradlew bundleRelease --no-daemon --stacktrace
+          ./gradlew bundleRelease assembleRelease --no-daemon --stacktrace
 
-      - name: Check the bundle targets API 36 and is signed
+      - name: Check the outputs target API 36 and are signed
         working-directory: packaging/capacitor/android
         run: |
           set -euo pipefail
           aab=app/build/outputs/bundle/release/app-release.aab
+          apk=app/build/outputs/apk/release/app-release.apk
           test -f "$aab" || { echo "no bundle produced" >&2; exit 1; }
-          ls -l "$aab"
+          test -f "$apk" || { echo "no APK produced" >&2; exit 1; }
+          ls -l "$aab" "$apk"
+          sha256sum "$aab" "$apk"
           # The merged manifest path moves between AGP versions, so find it
           # rather than assuming one.
           manifest=$(find app/build/intermediates -path '*release*' -name AndroidManifest.xml | grep -E 'merged_manifest' | head -1)
@@ -118,12 +121,20 @@ jobs:
           fi
           unzip -l "$aab" | grep -E 'META-INF/.*\.(RSA|EC|DSA)$' | head -5
 
+          # Same check for the APK, with apksigner rather than jarsigner.
+          sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          apksigner=$(find "$sdk_root/build-tools" -name apksigner -type f | sort | tail -1)
+          echo "apksigner: $apksigner"
+          "$apksigner" verify --print-certs "$apk"
+
       - name: Remove the keystore
         if: always()
         run: rm -f "$RUNNER_TEMP/kashif-upload.jks"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: kashif-${{ inputs.version_name }}-release-aab
-          path: packaging/capacitor/android/app/build/outputs/bundle/release/app-release.aab
+          name: kashif-${{ inputs.version_name }}-signed
+          path: |
+            packaging/capacitor/android/app/build/outputs/bundle/release/app-release.aab
+            packaging/capacitor/android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
